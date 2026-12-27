@@ -1,0 +1,2 @@
+*.bat -text
+three.min.js -diff linguist-vendored
