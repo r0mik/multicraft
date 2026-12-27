@@ -65,6 +65,23 @@
   #chat { position: fixed; pointer-events: none; left: 20px; bottom: 120px; width: min(340px, 30vw); display: grid; gap: 4px; justify-items: start; font-size: 15px; }
   #chat div { padding: 3px 10px; border-radius: 10px; background: rgba(29, 36, 51, .62); animation: pop .25s ease-out; }
   #chat b { color: #8fe3ff; }
+  #shards { display: flex; gap: 9px; margin: 7px 0 6px 5px; }
+  #shards i { width: 11px; height: 11px; transform: rotate(45deg) skew(8deg, 8deg); background: rgba(20, 26, 44, .45); border: 2px solid rgba(255, 255, 255, .55); }
+  #shards i.on { background: #ffd23e; border-color: #fff6cf; box-shadow: 0 0 9px #ffcf3a; }
+  #side { color: #9fe6ff; font-size: 16px; }
+  .way { position: fixed; left: 0; top: 0; pointer-events: none; text-align: center; color: #ffe27a; text-shadow: 0 2px 0 rgba(20, 26, 44, .8), 0 0 6px rgba(20, 26, 44, .6); font-size: 15px; }
+  .way i { display: block; width: 0; height: 0; margin: 0 auto; border: 11px solid transparent; border-top: 15px solid currentColor; border-bottom: 0; filter: drop-shadow(0 2px 0 rgba(20, 26, 44, .8)); }
+  .way b { display: block; }
+  #way-side { color: #9fe6ff; }
+  #talk { place-items: end center; padding-bottom: 26px; background: linear-gradient(transparent 45%, rgba(20, 26, 44, .55)); }
+  #talk > div { display: flex; align-items: center; gap: 22px; width: min(860px, 94vw); max-width: none; padding: 14px 26px 14px 16px; text-align: left; }
+  #talk-face { width: 168px; height: 168px; flex: none; border-radius: 16px; background: #bfe3ff; object-fit: contain; }
+  #talk[data-who=king] #talk-face { background: #4a2f63; }
+  #talk h2 { margin: 0; font-size: 22px; font-weight: 900; color: var(--hot); }
+  #talk[data-who=king] h2 { color: #a8221a; }
+  #talk-text { font-size: 22px; line-height: 1.35; min-height: 3.9em; margin: 6px 0; }
+  #talk-more { font-size: 15px; margin: 0; }
+  body[data-state=talk] :is(#bottom, #cross, #ring, #hint, #chat, #toasts) { display: none; }
   #boss { top: 70px; left: 50%; transform: translateX(-50%); width: 340px; text-align: center; }
   #boss > div { height: 14px; border-radius: 7px; background: rgba(29, 36, 51, .8); overflow: hidden; margin-top: 4px; }
   #boss > div > div { height: 100%; background: #ff3d4d; }
@@ -101,10 +118,7 @@
 
   #call > div { width: 330px; padding: 16px 20px 22px; border-radius: 42px; border: 9px solid #e8732c; background: linear-gradient(#5a3fd0, #ff8a5a); color: #fff; }
   #call .island { width: 90px; height: 22px; border-radius: 11px; background: #101014; margin: 0 auto 18px; }
-  #call .face { position: relative; width: 104px; height: 104px; margin: 0 auto 8px; border-radius: 50%; background: #ffd9b3; border: 5px solid #fff; overflow: hidden; box-sizing: border-box; }
-  #call .face::before { content: ""; position: absolute; inset: 0 0 66%; background: #ffcf3a; }
-  #call .face::after { content: ""; position: absolute; left: 27px; top: 44px; width: 9px; height: 13px; border-radius: 50%; background: #1c1c22; box-shadow: 31px 0 #1c1c22; }
-  #call .face i { position: absolute; left: 30px; top: 54px; width: 34px; height: 18px; border-bottom: 5px solid #1c1c22; border-radius: 0 0 50% 50%; box-sizing: border-box; }
+  #call .face { display: block; width: 150px; height: 150px; margin: 0 auto 6px; border-radius: 50%; background: #ffe6c2; border: 5px solid #fff; box-sizing: border-box; object-fit: contain; }
   #call h1 { font-size: 30px; color: #fff; margin: 0; }
   #call-text { min-height: 84px; display: grid; place-items: center; margin: 12px 0; padding: 8px 12px; border-radius: 16px; background: #fff; color: var(--ink); font-size: 18px; }
   #call-choices { display: grid; gap: 9px; margin-bottom: 14px; }
@@ -117,7 +131,8 @@
 <body>
 <div id="hurt"></div>
 <div id="hud"><span id="clock"></span><span>Зомби: <span id="score">0</span> · рекорд <span id="best">—</span></span></div>
-<div id="quest"></div>
+<div id="quest"><div id="mission"></div><div id="shards"><i></i><i></i><i></i><i></i><i></i></div><div id="side"></div></div>
+<div id="way" class="way" hidden><i></i><b></b></div><div id="way-side" class="way" hidden><i></i><b></b></div>
 <div id="boss" hidden><span>Король зомби</span><div><div></div></div></div>
 <div id="cross"></div><div id="ring"></div><div id="hint"></div>
 <div id="news"></div><div id="toasts"></div><div id="chat"></div>
@@ -129,7 +144,7 @@
 
 <div id="title" class="screen show"><div>
   <h1>БЛОКИ И&nbsp;ЗОМБИ</h1>
-  <p>Копай, строй город с друзьями, дружи со зверями и отбивайся от зомби!</p>
+  <p>Король зомби разбил Солнечный кристалл. Собери пять осколков и спаси город!</p>
   <div class="row">
     <button id="go-on" class="btn main">Продолжить</button>
     <button id="new-survival" class="btn main">Играть: выживание</button>
@@ -144,6 +159,7 @@
 <div id="paused" class="screen"><div>
   <h1>ПАУЗА</h1>
   <p>Мир сохранён</p>
+  <p id="story-line" class="dim"></p>
   <div class="row"><button id="resume" class="btn main">Играть дальше</button><button id="to-title" class="btn">В меню</button></div>
   <p class="dim"><span class="key">Esc</span> — дальше · <span class="key">H</span> — все кнопки</p>
   <p class="leave dim"><span class="key">Q</span> — назад</p>
@@ -167,7 +183,7 @@
 
 <div id="call" class="screen"><div>
   <div class="island"></div>
-  <div class="face"><i></i></div>
+  <img class="face" id="call-face" alt="">
   <h1>Мамкинс</h1>
   <div id="call-text"></div>
   <div id="call-choices">
@@ -176,6 +192,11 @@
     <button class="btn" data-ask="chat">3. Просто поболтать</button>
   </div>
   <button id="hang-up" class="btn">Положить трубку (Esc)</button>
+</div></div>
+
+<div id="talk" class="screen"><div>
+  <img id="talk-face" alt="">
+  <div><h2 id="talk-name"></h2><p id="talk-text"></p><p id="talk-more" class="dim"><span class="key">Пробел</span> или щелчок — дальше</p></div>
 </div></div>
 
 <div id="help" class="screen"><div>
@@ -1059,8 +1080,8 @@ function modelOf(key) {
 
 // Значок каждого предмета — снимок его же 3D-модели.
 const ICON = {};
-function renderIcons() {
-  const size = 96, target = new THREE.WebGLRenderTarget(size, size, { samples: 4 }), stage = new THREE.Scene(), eye = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 20);
+function renderIcons(list = Object.keys(ITEM).map(key => [key, modelOf(key), ITEM[key]]), size = 96, out = ICON) {
+  const target = new THREE.WebGLRenderTarget(size, size, { samples: 4 }), stage = new THREE.Scene(), eye = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 20);
   stage.add(new THREE.HemisphereLight('#ffffff', '#b8b0c8', 2.4));
   const lamp = new THREE.DirectionalLight('#ffffff', 2.2);
   lamp.position.set(1, 3, 2.4);
@@ -1069,17 +1090,18 @@ function renderIcons() {
   canvas.width = canvas.height = size;
   const gamma = Uint8Array.from({ length: 256 }, (_, i) => { const v = i / 255; return Math.round(255 * (v < 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)); });
   renderer.setClearColor('#000000', 0);
-  for (const key of Object.keys(ITEM)) {
-    const m = modelOf(key), item = ITEM[key];
-    m.rotation.set(0, item.gun ? -0.35 : item.pick ? -0.78 : key === 'phone' ? 0.5 : item.furn ? 0.25 : 0, 0);
+  for (const [key, m, item] of list) {
+    m.rotation.set(0, item.face ? 3.7 : item.gun ? -0.35 : item.pick ? -0.78 : key === 'phone' ? 0.5 : item.furn ? 0.25 : 0, 0);
     stage.add(m);
     m.updateMatrixWorld(true);
     bounds.setFromObject(m).getCenter(centre);
-    eye.position.copy(centre).add(new V3(4, item.gun ? 2 : 3.2, 4));
+    eye.position.copy(centre).add(new V3(4, item.face ? 0.7 : item.gun ? 2 : 3.2, 4));
     eye.lookAt(centre);
     eye.updateMatrixWorld(true);
     let reach = 0;
+    const tall = bounds.max.y - bounds.min.y;
     for (const x of ['min', 'max']) for (const y of ['min', 'max']) for (const z of ['min', 'max']) { const p = new V3(bounds[x].x, bounds[y].y, bounds[z].z).applyMatrix4(eye.matrixWorldInverse); reach = Math.max(reach, Math.abs(p.x), Math.abs(p.y)); }
+    if (item.face) { reach = Math.max(tall * item.face, 0.1); eye.position.y += bounds.max.y - reach * 0.93 - centre.y; eye.updateMatrixWorld(true); }
     eye.left = eye.bottom = -reach * 1.04; eye.right = eye.top = reach * 1.04;
     eye.updateProjectionMatrix();
     renderer.setRenderTarget(target);
@@ -1093,7 +1115,7 @@ function renderIcons() {
       image.data[to + 3] = a;
     }
     g.putImageData(image, 0, 0);
-    ICON[key] = canvas.toDataURL();
+    out[key] = canvas.toDataURL();
     stage.remove(m);
     m.rotation.set(0, 0, 0);
   }
@@ -1138,23 +1160,6 @@ function take(key, n = 1) {
   G.inv[key] -= n;
   if (G.inv[key] <= 0) { delete G.inv[key]; const i = G.hot.indexOf(key); if (i >= 0) G.hot[i] = null; }
   hudDirty = true;
-}
-
-// ---------------------------------------------------------------- задания: ведут новичка за руку
-const QUESTS = [
-  ['Возьми кирку (2) и добудь дерево', 'wood', 3], ['Открой сумку (E) и сделай доски', 'made:planks', 1], ['Возьми автомат (1) и победи зомби (ночью или в тени)', 'kills', 3], ['Съешь что-нибудь (правая кнопка)', 'ate', 1],
-  ['Найди яйца в траве', 'eggs', 3], ['Поставь яйцо и дождись малыша (правая кнопка)', 'hatched', 1], ['Познакомься с ИИ-игроками (правая кнопка)', 'friends', 3],
-  ['Добудь железо в больших камнях', 'iron', 4], ['Сделай холодильник', 'made:fridge', 1], ['Поставь холодильник', 'placed:fridge', 1], ['Построй кровать и поспи ночью', 'slept', 1],
-  ['Сделай телефон и позвони Мамкинсу', 'call', 1], ['Угости котика, мышонка, птенчика и Гагачата', 'pets', 4], ['Собери быстрый автомат', 'made:rifle2', 1], ['Победи короля зомби (приходит ночью)', 'boss', 1],
-];
-function checkQuest() {
-  const q = QUESTS[G.quest];
-  if (!q || creative() || (G.stats[q[1]] ?? 0) < q[2]) return;
-  G.quest++;
-  toast('Задание выполнено!', null, true);
-  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => sound(f, 0.18, 'triangle', f, 0.12), i * 90));
-  give(pickOne(FOODS), 2);
-  checkQuest();
 }
 
 // ---------------------------------------------------------------- частицы, трассеры, вспышки
@@ -1236,6 +1241,8 @@ function hurtMob(m, dmg, byPlayer = true, head = false, reward = true) {
   sound(300, 0.25, 'triangle', 90, 0.12);
   if (m.kind === 'chicken') return give('nuggets', 2);
   if (m.kind === 'fish') return give('fish', 1);
+  if (!m.animal) stat('beaten');
+  if (m.kind === 'boss') stat('king');
   if (!reward) return;
   score = ++G.kills;
   stat('kills');
@@ -1277,10 +1284,10 @@ function spawnMobs(dt) {
   let s = wildSpot(15, 27);
   for (let i = 0; i < 6 && sunUp() && s && inSun(...s); i++) s = wildSpot(12, 30);      // днём зомби вылезают только в тени
   if (!s || (sunUp() && inSun(...s))) return;
-  if (night && G.day >= 2 && !G.bossDay?.includes(G.day) && G.day % 2 === 0) {
+  if (night && G.hero && !G.bossDay?.includes(G.day) && G.day % 2 === 0) {
     G.bossDay = [...G.bossDay ?? [], G.day];
     addMob('boss', ...s);
-    toast('Пришёл КОРОЛЬ ЗОМБИ!', null, true);
+    toast('КОРОЛЬ ЗОМБИ вернулся!', null, true);
     sound(110, 1.2, 'sawtooth', 45, 0.2);
     return;
   }
@@ -1296,13 +1303,14 @@ function inSun(x, y, z) {
 }
 function burn(m, dt) {
   m.sunT = (m.sunT ?? 0) - dt;
-  if (m.sunT <= 0) { m.sunT = 0.25; m.fire = m.age > 1 && sunUp() && inSun(m.pos.x, m.pos.y + 0.5, m.pos.z); }
+  if (m.sunT <= 0) { m.sunT = 0.25; m.fire = m.age > 1 && !m.brave && ((sunUp() && inSun(m.pos.x, m.pos.y + 0.5, m.pos.z)) || (G.hero && Math.hypot(m.pos.x - G.altar[0], m.pos.z - G.altar[2]) < 24)); }      // храбрых солнце не берёт; кристалл светит и ночью
   if (!m.fire) return;
   m.hp -= KIND[m.kind].hp / (m.kind === 'boss' ? 30 : 7) * dt;       // король держится дольше
   if (Math.random() < dt * 22) burst(m.pos.x, m.pos.y + Math.random() * m.tall, m.pos.z, Math.random() < 0.5 ? '#ff8a1f' : '#ffd23e', 1, 1.6, 0.16 * m.size);
   if (Math.random() < dt * 2.5) noise(0.2, 0.04, 3500);
   if (m.hp > 0) return;
   m.dead = 0.001;                                                    // сгорел сам: очков и добычи нет
+  stat('beaten');
   burst(m.pos.x, m.pos.y + 0.9, m.pos.z, '#55555c', 18, 2.5, 0.2);
   noise(0.4, 0.12, 1500);
 }
@@ -1428,6 +1436,7 @@ function talkBeast(m, loud = 0.12) {
   if (m.kind === 'sheep') { const f = m.grow < 0.9 ? 620 : 400; for (let i = 0; i < 6; i++) setTimeout(() => sound(f - i * 8, 0.09, 'sawtooth', f * 0.86 - i * 8, loud * 0.55), i * 75); return; }      // бе-е-е!
   const v = BEAST[m.kind]?.voice ?? [700, 500, 0.1]; sound(v[0], v[2], 'triangle', v[1], loud); }
 function useBeast(m) {
+  stat('petted');
   useT = 0.5;
   swing = 1;
   talkBeast(m);
@@ -1646,12 +1655,12 @@ function explode(b) {
   shake = Math.max(shake, 0.6);
 }
 
-// ---------------------------------------------------------------- Мамкинс: друг на телефоне
+// ---------------------------------------------------------------- Мамкинс: супер сильная мама на телефоне
 let buddy = null, buddyBody = null, parcels = [], callWait = { food: 0, help: 0 };
 const TALK = {
-  hello: ['Алло! Мамкинс на связи!', 'Привет-привет! Как там зомби?', 'Алло-алло! Что случилось?'],
-  chat: ['У меня макароны убежали. Вот и лови их теперь!', 'Секрет: король зомби боится мега-автомата!', 'Ночью сиди в домике. Зомби не умеют ломать стены!', 'Апельсины растут на деревьях. Из них выходит сок!', 'В больших камнях бывает сыр. Честное слово!', 'Поставь турель у двери и спи спокойно.', 'Почему зомби не едят роллы? Палочками не умеют!'],
-  food: 'Посылка с едой уже летит! Смотри вверх!', help: 'Бегу на помощь! Держись!',
+  hello: ['Алло! Мамкинс на связи! Как раз поднимаю штангу!', 'Привет, мой герой! Как там зомби?', 'Алло-алло! Кого побить?'],
+  chat: ['Сегодня я подняла холодильник. Вместе с наггетсами!', 'Сто отжиманий — и можно киндер!', 'Мой секрет: каша, сон и немного бить зомби.', 'У меня макароны убежали. Вот и лови их теперь!', 'Секрет: король зомби боится мега-автомата!', 'Ночью сиди в домике. Зомби не умеют ломать стены!', 'Апельсины растут на деревьях. Из них выходит сок!', 'В больших камнях бывает сыр. Честное слово!', 'Поставь турель у двери и спи спокойно.', 'Почему зомби не едят роллы? Палочками не умеют!', 'Я тобой горжусь! Шапку только надень.'],
+  food: 'Посылка с едой уже летит! Смотри вверх!', help: 'Мама уже бежит! Сейчас я им покажу!',
 };
 let callTimer = 0;
 function openCall() {
@@ -1701,16 +1710,45 @@ function updateParcels(dt) {
   }
   if (parcels.some(p => p.done)) parcels = parcels.filter(p => !p.done);
 }
+// Мамкинс — мама-гигачад: широченные плечи, огромные бицепсы, волевой подбородок и хвостик.
+function makeMam() {
+  const m = {}, own = (name, color) => m[name] = new THREE.MeshLambertMaterial({ color });
+  own('skin', '#f2bd90'); own('soft', '#ffd0a6'); own('shirt', '#8a4fe0'); own('pants', '#2b2f45'); own('shoes', '#ffcf3a'); own('hair', '#6b3a1f'); own('gold', '#ffcf3a');
+  const lump = (r, mt, x, y, z, sx = 1, sy = 1, sz = 1, rz = 0) => { const o = mesh(ball(r, 14), mt, x, y, z, 0, 0, rz); o.scale.set(sx, sy, sz); return o; };
+  const limb = (x, y, ...parts) => { const g = group(...parts); g.position.set(x, y, 0); return g; };
+  const leg = s => limb(s * 0.2, 0.78, lump(0.23, m.pants, 0, -0.14, 0, 1, 1.25, 1.05), lump(0.17, m.pants, 0, -0.45, 0.02, 1, 1.35, 1.1), mesh(rbox(0.32, 0.18, 0.44, 0.06), m.shoes, 0, -0.69, -0.05), mesh(rbox(0.33, 0.05, 0.45, 0.02), '#ffffff', 0, -0.76, -0.05));
+  const arm = s => {
+    const hand = new THREE.Group();
+    hand.position.set(0, -0.38, 0);
+    const fore = group(lump(0.17, m.skin, 0, -0.14, 0, 1.02, 1.4, 1.02), mesh(tube(0.13, 0.13, 0.09), m.gold, 0, -0.28, 0), mesh(rbox(0.25, 0.22, 0.26, 0.07), m.skin, 0, -0.4, 0), hand);
+    fore.position.y = -0.4;
+    return Object.assign(limb(s * 0.62, 1.52, lump(0.25, m.skin, 0, 0, 0), lump(0.21, m.soft, s * 0.02, -0.24, -0.05, 1, 1.2, 1.12), lump(0.18, m.skin, s * 0.03, -0.25, 0.09, 1, 1.25, 1), fore), { hand, fore });
+  };
+  // Грудь, талия, пресс и сердечко на майке
+  const chest = mesh(geo('mamChest', () => { const g = new THREE.CylinderGeometry(0.56, 0.31, 0.72, 20, 1); g.scale(1, 1, 0.58); return g; }), m.shirt, 0, 1.33, 0);
+  const heart = mesh(geo('mamHeart', () => { const s = new THREE.Shape(); s.moveTo(0, -0.13); s.bezierCurveTo(-0.22, 0.03, -0.13, 0.17, 0, 0.07); s.bezierCurveTo(0.13, 0.17, 0.22, 0.03, 0, -0.13); return new THREE.ExtrudeGeometry(s, { depth: 0.04, bevelEnabled: false }); }), '#ff4f7a', 0, 1.45, -0.36);
+  const torso = group(chest, mesh(rbox(0.86, 0.3, 0.2, 0.09), m.shirt, 0, 1.5, -0.22), lump(0.3, m.skin, 0, 1.69, 0.02, 1.35, 0.5, 0.75), ...[-1, 1].map(s => mesh(rbox(0.13, 0.3, 0.52, 0.05), m.shirt, s * 0.3, 1.68, -0.02)), heart,
+    mesh(tube(0.3, 0.31, 0.22, 20), m.skin, 0, 0.9, 0), ...[-1, 1].flatMap(s => [0.85, 0.95].map(y => lump(0.075, m.soft, s * 0.085, y, -0.27, 1, 0.68, 0.6))), mesh(tube(0.315, 0.33, 0.08, 20), m.gold, 0, 0.77, 0));
+  // Голова: квадратная челюсть, скулы, брови, улыбка
+  const head = group(mesh(rbox(0.46, 0.42, 0.44, 0.12), m.skin, 0, 0.06, 0), mesh(rbox(0.4, 0.2, 0.4, 0.05), m.skin, 0, -0.17, -0.02), mesh(rbox(0.2, 0.11, 0.1, 0.04), m.soft, 0, -0.22, -0.21),
+    ...[-1, 1].flatMap(s => [mesh(ball(0.05, 10), '#ffffff', s * 0.105, 0.07, -0.2), mesh(ball(0.028, 8), '#3a7a4a', s * 0.1, 0.066, -0.238), mesh(rbox(0.14, 0.035, 0.04, 0.012), m.hair, s * 0.11, 0.155, -0.22, 0, 0, -s * 0.12), mesh(rbox(0.06, 0.02, 0.03, 0.008), '#2a1a14', s * 0.155, 0.1, -0.222, 0, 0, s * 0.5), mesh(ball(0.035, 8), '#ff9d8f', s * 0.17, -0.035, -0.2), lump(0.09, m.hair, s * 0.235, 0.06, -0.06, 0.6, 2.1, 1.1), mesh(ball(0.035, 8), m.gold, s * 0.25, -0.06, 0)]),
+    mesh(rbox(0.07, 0.1, 0.08, 0.025), m.soft, 0, 0, -0.235), mesh(geo('mamSmile', () => new THREE.TorusGeometry(0.075, 0.02, 8, 14, Math.PI)), '#d8324f', 0, -0.075, -0.222, 0, 0, Math.PI),
+    lump(0.29, m.hair, 0, 0.17, 0.05, 0.92, 0.72, 0.92), lump(0.15, m.hair, -0.12, 0.27, -0.13, 1.15, 0.6, 0.9, 0.3), lump(0.14, m.hair, 0.12, 0.26, -0.13, 1.1, 0.55, 0.9, -0.3), mesh(tube(0.075, 0.075, 0.07), m.gold, 0, 0.3, 0.27, 0.9), lump(0.13, m.hair, 0, 0.26, 0.38, 0.95, 1, 1), lump(0.14, m.hair, 0.05, 0.05, 0.46, 0.95, 1.7, 0.85), lump(0.12, m.hair, 0.13, -0.24, 0.45, 0.95, 1.8, 0.8), lump(0.08, m.hair, 0.19, -0.48, 0.42, 0.9, 1.6, 0.8));
+  head.position.y = 1.98;
+  const legL = leg(-1), legR = leg(1), armL = arm(-1), armR = arm(1), root = group(legL, legR, armL, armR, torso, head);
+  root.scale.setScalar(1.12);
+  return { root, legL, legR, armL, armR, torso, head, mats: m };
+}
 function callBuddy() {
   if (!buddyBody) {
-    buddyBody = makeFigure({ skin: '#ffd9b3', shirt: '#8a4fe0', pants: '#2f343f', shoes: '#ffcf3a', mood: 'happy' });
-    buddyBody.head.add(makeCap('#ffcf3a'));
+    buddyBody = makeMam();
     const gun = group(MODEL.rifle2());
     gun.rotation.x = -Math.PI / 2;
     buddyBody.armR.hand.add(gun);
+    buddyBody.gun = gun;
   }
   const s = spotNear(2, 5) ?? player.pos.toArray();
-  buddy = { pos: new V3(...s), vel: new V3(), r: 0.3, h: 1.75, yaw: 0, life: 50, fire: 0, walk: 0, goal: null };
+  buddy = { pos: new V3(...s), vel: new V3(), r: 0.42, h: 1.9, yaw: 0, punch: 0, life: 60, fire: 0, walk: 0, goal: null };
   scene.add(buddyBody.root);
   burst(s[0], s[1] + 1, s[2], '#ffcf3a', 24, 4);
 }
@@ -1719,7 +1757,7 @@ function updateBuddy(dt) {
   for (const k of ['food', 'help']) callWait[k] = Math.max(0, callWait[k] - dt);
   const b = buddy;
   if (!b) return;
-  if ((b.life -= dt) <= 0) { burst(b.pos.x, b.pos.y + 1, b.pos.z, '#ffcf3a', 24, 4); removeBuddy(); toast('Мамкинсу пора домой. Звони ещё!', 'phone'); return; }
+  if ((b.life -= dt) <= 0) { burst(b.pos.x, b.pos.y + 1, b.pos.z, '#ffcf3a', 24, 4); removeBuddy(); toast('Мамкинс идёт качаться. Звони ещё!', 'phone'); return; }
   let dx = player.pos.x - b.pos.x, dz = player.pos.z - b.pos.z;
   const away = Math.hypot(dx, dz);
   if (away > 18) { const s = spotNear(2, 5); if (s) b.pos.set(...s); }
@@ -1736,13 +1774,24 @@ function updateBuddy(dt) {
   const want = Math.atan2(-dx, -dz);
   b.yaw += Math.atan2(Math.sin(want - b.yaw), Math.cos(want - b.yaw)) * Math.min(1, dt * 10);
   b.fire -= dt;
+  b.punch = Math.max(0, b.punch - dt * 3);
   if (!near || b.fire > 0) return;
+  if (dist < 1.6 + 0.7 * near.size) {                                // маминых кулаков зомби боятся больше всего
+    b.fire = 0.55;
+    b.punch = 1;
+    hurtMob(near, 40, false);
+    near.vel.set(dx / dist * 14 / near.size, 7 / near.size, dz / dist * 14 / near.size);
+    burst(near.pos.x, near.pos.y + 1.2, near.pos.z, '#ffd23e', 14, 6, 0.14);
+    noise(0.16, 0.3, 700);
+    shake = Math.max(shake, 0.15);
+    return;
+  }
   b.fire = 0.28;
   const from = new V3(b.pos.x, b.pos.y + 1.3, b.pos.z), to = new V3(near.pos.x, near.pos.y + near.tall * 0.6, near.pos.z), dir = to.clone().sub(from).normalize();
   if (raycast(from, dir, dist - 0.5, isWall)) return;
   tracer(from.addScaledVector(dir, 0.9), to, '#ffe36b');
   noise(0.07, 0.07, 2400);
-  hurtMob(near, 6, false);
+  hurtMob(near, 12, false);
 }
 function drawBuddy() {
   if (!buddy) return;
@@ -1752,8 +1801,12 @@ function drawBuddy() {
   f.root.rotation.y = buddy.yaw;
   f.legL.rotation.x = Math.sin(buddy.walk) * Math.min(1, sp / 4) * 0.8;
   f.legR.rotation.x = -f.legL.rotation.x;
-  f.armR.rotation.x = Math.PI / 2;
-  f.armL.rotation.set(buddy.goal ? Math.PI / 2 - 0.12 : 0, buddy.goal ? -0.75 : 0, buddy.goal ? 0 : -2.6 + Math.sin(performance.now() / 150) * 0.3);
+  const now = performance.now() / 1000, flex = buddy.flex = damp(buddy.flex ?? 0, buddy.goal || sp > 1 ? 0 : 1, 9, 1 / 60), hit = Math.sin(buddy.punch * Math.PI);
+  if (buddy.goal) { f.armR.rotation.set(Math.PI / 2, 0, 0); f.armL.rotation.set(Math.PI / 2 * Math.max(hit, 0.35), -0.3 * hit, 0); f.armL.position.z = -hit * 0.5; }
+  else for (const [a, s] of [[f.armL, -1], [f.armR, 1]]) { a.position.z = 0; a.rotation.set(-s * f.legL.rotation.x * (1 - flex), 0, s * (0.12 + flex * 1.4)); }      // отдыхает — показывает бицепсы
+  for (const [a, s] of [[f.armL, -1], [f.armR, 1]]) a.fore.rotation.z = s * flex * (1.75 + Math.sin(now * 5) * 0.25);
+  f.gun.visible = flex < 0.5;
+  f.head.rotation.y = flex * Math.sin(now * 1.3) * 0.3;
 }
 
 // ---------------------------------------------------------------- питомцы с рисунка
@@ -1898,7 +1951,7 @@ const wingSide = { L: Math.sign(DRAWN.duck.parts.wingL.at[0]), R: Math.sign(DRAW
 const LOT = 11, BOTS = 12, MAX_LOTS = 24;
 const NICKS = ['БлокМастер', 'СуперПельмень', 'Кирпич007', 'НубикПро', 'ТортИК', 'Ракета_99', 'Пиксель', 'Чебурек', 'Бублик', 'КотоСтрой', 'Мармеладка', 'Турбо_Ёж'];
 const PLAN = ['house', 'bear', 'tower', 'farm', 'shop', 'fountain', 'brick', 'zoo', 'castle', 'park', 'heart', 'house', 'tower', 'smile', 'brick', 'park'];
-const TITLE = { house: 'домик', brick: 'кирпичный дом', tower: 'башню', shop: 'магазин', farm: 'ферму', park: 'парк', castle: 'замок', fountain: 'фонтан', heart: 'большое сердце', smile: 'смайлик', bear: 'портрет Гагачата', zoo: 'зоопарк' };
+const TITLE = { house: 'домик', brick: 'кирпичный дом', tower: 'башню', shop: 'магазин', farm: 'ферму', park: 'парк', castle: 'замок', fountain: 'фонтан', heart: 'большое сердце', smile: 'смайлик', bear: 'портрет Гагачата', zoo: 'зоопарк', altar: 'Солнечный алтарь' };
 const ART = {
   heart: ['.RR...RR.', 'RRRR.RRRR', 'RRRRRRRRR', 'RRRRRRRRR', '.RRRRRRR.', '..RRRRR..', '...RRR...', '....R....'],
   smile: ['..YYYYY..', '.YYYYYYY.', 'YYLYYYLYY', 'YYLYYYLYY', 'YYYYYYYYY', 'YLYYYYYLY', 'YYLLLLLYY', '.YYYYYYY.', '..YYYYY..'],
@@ -1961,6 +2014,14 @@ function blueprint(lot) {
     for (let y = 1; y <= 3; y++) put(0, y, 0, B.STONE);
     put(0, 4, 0, B.LAMP);
     for (const [x, z] of [[-4, -4], [4, -4], [-4, 4], [4, 4]]) put(x, 1, z, B.FLOWER);
+  } else if (t === 'altar') {                                        // ступени, четыре колонны и место для кристалла
+    floor(4, 0, B.BRICK);
+    walls(3, 0, 0, () => B.YELLOW);
+    floor(1, 1, B.BRICK);
+    put(0, 2, 0, B.YELLOW);
+    put(0, 3, 0, B.LAMP);
+    for (const [x, z] of [[-4, -4], [4, -4], [-4, 4], [4, 4]]) { for (let y = 1; y <= 4; y++) put(x, y, z, y % 2 ? B.STONE : B.YELLOW); put(x, 5, z, B.LAMP); }
+    for (const [x, z] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) put(x, 1, z, B.FLOWER);
   } else if (t === 'zoo') {
     walls(4, 1, 2, (x, y) => y === 1 ? B.PLANKS : (x % 2 ? B.GLASS : B.LOG));
     put(-3, 1, -3, B.LEAVES); put(-3, 2, -3, B.ORANGE); put(3, 1, -3, B.LEAVES);
@@ -2009,9 +2070,9 @@ function planCity() {
   return bestCity;
 }
 let fullUntil = 0;
-function nextLot() {
+function nextLot(special) {
   const c = G.city;
-  if (c.lots.length >= MAX_LOTS || G.clock < fullUntil) return null;
+  if (!special && (c.lots.length >= MAX_LOTS || G.clock < fullUntil)) return null;
   const edited = editedColumns(), spots = [];
   for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (!c.lots.some(l => l.i === i && l.j === j)) spots.push([Math.hypot(i, j), i, j]);
   spots.sort((a, b) => a[0] - b[0]);
@@ -2020,7 +2081,7 @@ function nextLot() {
     if (!s || !clearOf(x, z, player.pos.toArray(), 7) || !clearOf(x, z, G.home, 9)) continue;
     const near = c.lots.filter(l => Math.abs(l.i - i) + Math.abs(l.j - j) === 1).map(l => l.y);
     const y = near.length ? clamp(s.y, Math.max(...near) - 1, Math.max(Math.max(...near) - 1, Math.min(...near) + 1)) : s.y;    // соседние улицы почти вровень
-    const lot = { i, j, x, z, y, type: PLAN[c.lots.length % PLAN.length], v: Math.floor(random() * 1e6), n: 0 };
+    const lot = { i, j, x, z, y, type: special ?? PLAN[c.lots.length % PLAN.length], v: Math.floor(random() * 1e6), n: 0 };
     c.lots.push(lot);
     return lot;
   }
@@ -2116,6 +2177,7 @@ function useBot(b) {
   b.swing = 1;
   for (let i = 0; i < 4; i++) setTimeout(() => sound(320 + Math.random() * 260, 0.07, 'triangle', 320 + Math.random() * 260, 0.09), i * 85);
   if (!G.met.includes(b.name)) { G.met.push(b.name); stat('friends'); }
+  if (!creative() && talkJob(b)) return;
   if (creative() || b.giftT > G.clock) return chat(b.name, b.lot ? `Я строю ${TITLE[b.lot.type]}. Смотри!` : pickOne(CHATTER));
   b.giftT = G.clock + 90;
   chat(b.name, pickOne(HELLO));
@@ -2209,6 +2271,379 @@ function rebuildLazily(dt) {
   buildChunk(next);
   lazyT = clamp((performance.now() - began) * 0.012, 0.09, 0.4);        // на медленном компьютере — реже
 }
+
+// ---------------------------------------------------------------- сюжет: пять глав, разговоры, осколки кристалла
+const CHAPTERS = ['Упавшая звезда', 'Новые друзья', 'Город в опасности', 'Сила Гагачата', 'Король зомби'];
+const WHO = { mam: 'Мамкинс', king: 'Король зомби', cat: 'Котик', mouse: 'Мышонок', duck: 'Птенчик', bear: 'Гагачат', block: 'БлокМастер' };
+const HOWL = { king: [70, 'sawtooth'], bear: [130, 'sawtooth'], mam: [250, 'triangle'], cat: [620, 'sine'], mouse: [900, 'sine'], duck: [560, 'square'] };
+const FACE = {};                           // портреты для разговоров — снимки тех же 3D-моделей
+const nearestOf = (list, pos = o => o.pos) => { let best = null, near = Infinity; for (const o of list) { const p = pos(o), d = Math.hypot(p.x - player.pos.x, p.z - player.pos.z); if (d < near) { near = d; best = p; } } return best && [best.x, best.y, best.z]; };
+// Ближайший блок нужного вида, до которого можно добраться. Чужие постройки не считаются.
+const found = {};
+function findBlock(id) {
+  const old = found[id];
+  if (old && G.clock - old.t < 4 && G.clock >= old.t && (!old.at || get(Math.floor(old.at[0]), old.at[1], Math.floor(old.at[2])) === id)) return old.at;      // не искать заново каждый раз
+  let best = null, near = 45;
+  const x0 = Math.max(1, Math.floor(player.pos.x) - 44), x1 = Math.min(SX - 2, x0 + 88), z0 = Math.max(1, Math.floor(player.pos.z) - 44), z1 = Math.min(SZ - 2, z0 + 88);
+  for (let y = 1; y < SY - 1; y++) for (let z = z0; z <= z1; z++) for (let x = x0, i = at(x0, y, z); x <= x1; x++, i++) {
+    if (vox[i] !== id || G.edits.has(i)) continue;
+    const d = Math.hypot(x - player.pos.x, (y - player.pos.y) * 1.5, z - player.pos.z);
+    if (d < near && (!OPAQUE[vox[i + 1]] || !OPAQUE[vox[i - 1]] || !OPAQUE[vox[i + SX]] || !OPAQUE[vox[i - SX]] || !OPAQUE[vox[i + SX * SZ]])) { near = d; best = [x + 0.5, y, z + 0.5]; }
+  }
+  found[id] = { t: G.clock, at: best };
+  return best;
+}
+const enemy = list => { const m = nearestOf(list.filter(m => !m.dead)); return m && [...m, true]; };      // над врагом только стрелка, без луча
+const lonelyPets = () => pets.filter(p => !p.away && !G.pets[p.kind]);
+// key — что считать в G.stats, n — сколько, fresh — считать только с начала задания, shard — где лежит осколок
+const MISSIONS = [
+  { ch: 0, title: 'Возьми кирку (2) и добудь дерево', key: 'wood', n: 3, mark: () => findBlock(B.LOG), say: [
+    ['mam', 'Привет! Это Мамкинс, самая сильная мама на свете. Случилась беда!'],
+    ['king', 'ХА-ХА-ХА! Я разбил ваш Солнечный кристалл! Теперь каждая ночь — МОЯ!'],
+    ['mam', 'Кристалл разлетелся на пять осколков. Если собрать их все, зомби больше не страшны.'],
+    ['mam', 'Я в тебя верю! Но сначала подготовимся: возьми кирку, кнопка 2, и добудь дерево.']] },
+  { ch: 0, title: 'Открой сумку (E) и сделай доски', key: 'made:planks', n: 1, say: [['mam', 'Отлично! Теперь открой сумку, кнопка E, и сделай из дерева доски.']] },
+  { ch: 0, title: 'Съешь что-нибудь (правая кнопка)', key: 'ate', n: 1, say: [['mam', 'Мышцы сами не растут! Возьми наггетсы в руку и съешь их правой кнопкой.']] },
+  { ch: 0, title: 'Найди первый осколок: иди к лучу света', shard: 'near', say: [['mam', 'Ого, видишь луч света? Там упал первый осколок. Беги к нему!']], gift: ['eggColor', 1] },
+
+  { ch: 1, title: 'Познакомься с ИИ-игроками (правая кнопка)', key: 'friends', n: 3, mark: () => nearestOf(bots.filter(b => b.here && !G.met.includes(b.name))), say: [
+    ['block', 'Привет! Я БлокМастер. Мы с друзьями строим здесь город.'],
+    ['block', 'Кристалл светил и нам, поэтому мы поможем! Подойди к строителям и поздоровайся.']] },
+  { ch: 1, title: 'Найди яйца в траве', key: 'eggs', n: 3, mark: () => nearestOf(eggs, e => e.mesh.position), say: [['block', 'Ой! Зомби напугали курочек, и яйца раскатились по траве. Собери три яйца!']] },
+  { ch: 1, title: 'Поставь яйцо и дождись малыша', key: 'hatched', n: 1, say: [['block', 'А теперь возьми яйцо в руку и поставь его на землю. Кто-то вылупится!']] },
+  { ch: 1, title: 'Угости двух питомцев', key: 'pets', n: 2, mark: () => nearestOf(lonelyPets().filter(p => p.kind !== 'bear')), say: [
+    ['cat', 'Мяу! Мы тоже хотим искать осколки. Угости нас, и мы пойдём с тобой!'],
+    ['mam', 'Котик любит рыбу, мышонок — сыр, а птенчик — пшеницу. Сыр прячется в больших камнях, рыба плавает в воде.']] },
+  { ch: 1, title: 'Заберись на гору за вторым осколком', shard: 'peak', say: [['mouse', 'Пи-пи! Что-то сияет на самой высокой горе! Туда можно запрыгнуть по ступенькам или прокопать путь киркой.']], gift: ['kinder', 2] },
+
+  { ch: 2, title: 'Добудь железо в больших камнях', key: 'iron', n: 4, mark: () => findBlock(B.IRON), say: [
+    ['king', 'Два осколка? Тебе просто везёт! Мои зомби сломают ваш город!'],
+    ['block', 'Нам нужны припасы. Добудь железо, оно в больших камнях с рыжими точками.']] },
+  { ch: 2, title: 'Сделай холодильник', key: 'made:fridge', n: 1, say: [['mam', 'Герою нужна еда! Сделай в сумке холодильник: в нём сами появляются вкусности.']] },
+  { ch: 2, title: 'Поставь холодильник', key: 'placed:fridge', n: 1, say: [['mam', 'Поставь холодильник там, где будет твой дом. И заглядывай в него почаще!']] },
+  { ch: 2, title: 'Защити город от зомби', key: 'beaten', n: 8, fresh: true, tick: cityRaid, mark: () => { return enemy(mobs.filter(m => m.brave)) ?? [G.city.x + 0.5, surface(G.city.x, G.city.z), G.city.z + 0.5]; }, say: [
+    ['block', 'ТРЕВОГА! Зомби идут на город! Их даже солнце не берёт!'], ['mam', 'Бери автомат, кнопка 1, и беги в город! Вместе мы их победим.']], gift: ['medkit', 2] },
+  { ch: 2, title: 'Забери третий осколок у стражей', shard: 'guard', say: [['duck', 'Кря! Третий осколок стерегут толстые зомби. Они медленные: стреляй издалека!']], gift: ['eggGold', 1] },
+
+  { ch: 3, title: 'Угости Гагачата апельсином', val: () => G.pets.bear ? 1 : 0, n: 1, mark: () => count('orange') ? nearestOf(pets.filter(p => p.kind === 'bear' && !p.away)) : findBlock(B.ORANGE), say: [
+    ['king', 'ЧТО?! Уже три осколка? Ну погоди, я соберу всё своё войско!'],
+    ['mam', 'Нам нужен ещё один силач. Почти такой же сильный, как я. Гагачат!'],
+    ['bear', 'ГА-ГА-ГА! Я помогу. Но сначала апельсин! Они растут на деревьях.']] },
+  { ch: 3, title: 'Собери быстрый автомат', key: 'made:rifle2', n: 1, mark: () => count('iron') < 8 ? findBlock(B.IRON) : null, say: [['mam', 'Против Короля нужен быстрый автомат. Для него надо 8 железа и 4 доски.']] },
+  { ch: 3, title: 'Построй кровать и поспи ночью', key: 'slept', n: 1, say: [['mam', 'Даже гигачады спят! Сделай кровать из досок и листьев, поставь её и ляг спать ночью.']] },
+  { ch: 3, title: 'Достань четвёртый осколок со дна', shard: 'lake', say: [['duck', 'Кря-кря! Я видел, как что-то сияет под водой! Просто иди в воду и опускайся на дно. Дышать там можно.']], gift: ['kinder', 2] },
+
+  { ch: 4, title: 'Отнеси осколки на Солнечный алтарь', key: 'altar', n: 1, fresh: true, tick: atAltar, mark: altarMark, start: raiseAltar, say: [['block', 'Смотри, мы строим Солнечный алтарь! Неси туда четыре осколка.']] },
+  { ch: 4, title: 'Победи Короля зомби!', key: 'king', n: 1, fresh: true, tick: kingFight, mark: () => enemy(mobs.filter(m => m.kind === 'boss')) ?? altarMark(), start: () => { bossT = 1.5; }, say: [
+    ['king', 'ХА-ХА-ХА! Пятый осколок у МЕНЯ! Попробуй отними!'], ['bear', 'ГА-ГА-ГА! Вместе мы сильнее!'],
+    ['mam', 'Я уже бегу! Стреляй и не подпускай его близко. Мы справимся!']], gift: ['gold', 10] },
+  { ch: 4, title: 'Верни последний осколок на алтарь', key: 'altar', n: 1, fresh: true, tick: atAltar, mark: altarMark, say: [['king', 'Не-е-ет! Мой осколок! Я ещё вернусь…'], ['mam', 'ПОБЕДА! Скорее, неси последний осколок на алтарь!']], done: finale },
+];
+const FINALE = [
+  ['mam', 'Кристалл снова целый! Смотри, как сияет!'], ['block', 'Теперь возле алтаря зомби сгорают даже ночью. Город спасён!'],
+  ['cat', 'Мяу! Это было лучшее приключение!'], ['bear', 'ГА-ГА-ГА! Герой — вот настоящий силач!'],
+  ['mam', 'Я тобой горжусь! Держи мега-автомат. А жителям города ещё пригодится твоя помощь: ищи тех, у кого над головой знак «!».'],
+];
+
+let talkT = 2, talk = null, markT2 = 0, storyMark = null, sideMark = null, shardMesh, altarMesh, beams = [], bossT = 0, raidT = 0, party = 0, waited = 0;
+const mission = () => !G || creative() ? null : MISSIONS[G.step];
+const progress = m => m.val ? m.val() : (G.stats[m.key ?? 'shard'] ?? 0) - (m.fresh || m.shard ? G.base : 0);
+const goalOf = m => m.n ?? 1;
+function checkQuest() {
+  const m = mission();
+  if (!m || G.told !== G.step || progress(m) < goalOf(m)) return;
+  G.step++;
+  if (m.shard) { G.shards++; G.shard = null; G.guarded = false; }
+  if (m.key === 'king') G.shards = 5;
+  talkT = 1.6;
+  waited = 0;
+  storyMark = null;
+  toast(m.shard ? `Осколок твой! ${G.shards} из 5` : m.key === 'king' ? 'Король зомби побеждён! 5 из 5' : 'Задание выполнено!', null, true);
+  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => sound(f, 0.18, 'triangle', f, 0.12), i * 90));
+  give(...(m.gift ?? [pickOne(FOODS), 2]));
+  m.done?.();
+}
+// Спокойно ли вокруг, чтобы начать разговор?
+const calm = () => player.ground && !mobs.some(m => !m.animal && !m.dead && Math.hypot(m.pos.x - player.pos.x, m.pos.z - player.pos.z) < 9);
+function updateStory(dt) {
+  let m = mission();
+  if (party > 0) celebrate(dt);
+  updateSide(dt);
+  if (!m) { storyMark = null; return; }
+  if (G.told !== G.step) {
+    waited += dt;
+    if ((talkT -= dt) > 0 || (waited < 12 && !calm())) return;
+    let skipped = 0;
+    while (m && !m.fresh && !m.shard && progress(m) >= goalOf(m)) { G.step++; skipped++; m = mission(); }   // это уже сделано раньше
+    if (skipped) toast('Часть заданий ты уже знаешь!', null, true);
+    if (!m) return;
+    G.base = G.stats[m.key ?? 'shard'] ?? 0;
+    G.told = G.step;
+    m.start?.();
+    if (m.shard && !G.shard) G.shard = shardSpot(m.shard);
+    markT2 = 0;
+    const first = MISSIONS.findIndex(q => q.ch === m.ch) === G.step;
+    openTalk(m.say, () => { if (first) toast(`Глава ${m.ch + 1}. ${CHAPTERS[m.ch]}`, null, true); checkQuest(); });
+    return;
+  }
+  m.tick?.(dt);
+  if (m.shard) updateShard(m);
+  if ((markT2 -= dt) <= 0) { storyMark = m.shard ? G.shard : m.mark?.() ?? null; markT2 = storyMark?.[3] ? 0 : 0.5; if (m.val) checkQuest(); }
+}
+
+// ---- осколки
+function shardSpot(kind) {
+  const ok = s => s && inSun(s[0], s[1], s[2]) && !(G.city && G.city.lots.some(l => Math.abs(l.x - s[0]) < 7 && Math.abs(l.z - s[2]) < 7));
+  if (kind === 'peak') {
+    let best = null, high = 0;
+    for (let z = 8; z < SZ - 8; z++) for (let x = 8; x < SX - 8; x++) {
+      const y = top[z * SX + x], d = Math.hypot(x - player.pos.x, z - player.pos.z), score = y - d * 0.04;
+      if (score > high && d > 10 && NATURE.has(get(x, y, z)) && !get(x, y + 1, z) && !G.edits.has(at(x, y, z))) { high = score; best = [x + 0.5, y + 1, z + 0.5]; }
+    }
+    if (best) return best;
+  }
+  if (kind === 'lake') {
+    let best = null, near = Infinity;
+    for (let z = 6; z < SZ - 6; z++) for (let x = 6; x < SX - 6; x++) {
+      if (get(x, SEA, z) !== B.WATER || get(x, SEA + 1, z)) continue;
+      let y = SEA;
+      while (y > 1 && get(x, y - 1, z) === B.WATER) y--;
+      const deep = SEA - y + 1, d = Math.hypot(x - player.pos.x, z - player.pos.z) - Math.min(deep, 5) * 9;
+      if (deep >= 2 && d < near && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, b]) => get(x + a, SEA, z + b) === B.WATER)) { near = d; best = [x + 0.5, y, z + 0.5]; }
+    }
+    if (best) return best;
+  }
+  const [min, max] = kind === 'guard' ? [26, 40] : [16, 26];
+  for (let i = 0; i < 40; i++) { const s = wildSpot(min, max); if (ok(s)) return s; }
+  return wildSpot(8, 40) ?? [player.pos.x + 3, player.pos.y, player.pos.z];
+}
+function updateShard(m) {
+  const s = G.shard, d = Math.hypot(s[0] - player.pos.x, s[2] - player.pos.z);
+  while (s[1] < SY - 2 && solidAt(Math.floor(s[0]), Math.floor(s[1]), Math.floor(s[2]))) s[1]++;       // засыпали — всплывает
+  if (m.shard === 'guard' && !G.guarded && d < 20) {
+    G.guarded = true;
+    for (const [k, a, b] of [['fat', 2, 0], ['fat', -2, 1], ['zombie', 0, -2]]) addMob(k, s[0] + a, surface(clamp(Math.floor(s[0] + a), 1, SX - 2), clamp(Math.floor(s[2] + b), 1, SZ - 2)), s[2] + b).brave = true;
+    toast('Стражи проснулись!', null, true);
+    sound(90, 0.8, 'sawtooth', 50, 0.15);
+  }
+  if (d > 1.5 || Math.abs(s[1] - player.pos.y) > 2.2) return;
+  burst(s[0], s[1] + 0.8, s[2], '#fff2a8', 40, 5, 0.12);
+  stat('shard');
+}
+
+// ---- битва за город
+function cityRaid(dt) {
+  if ((raidT -= dt) > 0 || Math.hypot(player.pos.x - G.city.x, player.pos.z - G.city.z) > 38) return;
+  raidT = 2.2;
+  if (mobs.filter(m => m.brave && !m.dead).length >= 6) return;
+  const s = wildSpot(11, 22);
+  if (s) addMob(random() < 0.3 ? 'fast' : 'zombie', ...s).brave = true;
+}
+
+// ---- алтарь
+function raiseAltar() {
+  if (altarLot()) return;
+  let lot = nextLot('altar');
+  if (!lot && G.city.lots.length) {                                  // места нет — перестраиваем один из участков
+    lot = G.city.lots.findLast(l => ['fountain', 'heart', 'smile', 'park'].includes(l.type)) ?? G.city.lots.at(-1);
+    for (const f of allFurniture()) if (Math.abs(f.x - lot.x) <= 5 && Math.abs(f.z - lot.z) <= 5) removeFurniture(f);
+    for (const b of bots) if (b.lot === lot) b.lot = null;
+    for (const m of mobs) if (m.pen === lot) m.pen = null;
+    lot.type = 'altar';
+    lot.n = 0;
+    lotOps.delete(lot);
+  }
+  if (!lot) { const s = wildSpot(14, 24) ?? player.pos.toArray(); lot = { i: 99, j: 99, x: clamp(Math.floor(s[0]), 9, SX - 10), z: clamp(Math.floor(s[2]), 9, SZ - 10), y: s[1] - 1, type: 'altar', v: 1, n: 0 }; G.city.lots.push(lot); }
+  G.altar = [lot.x + 0.5, lot.y + 1, lot.z + 0.5];
+}
+function altarMark() { return G.altar; }
+const altarLot = () => G.city.lots.find(l => l.type === 'altar');
+function atAltar(dt) {
+  const lot = altarLot(), ops = opsOf(lot);
+  for (let i = 0; i < 2 && lot.n < ops.length; i++) if (doOp(lot, ops[lot.n])) lot.n++; else break;       // алтарь растёт на глазах
+  if (Math.hypot(G.altar[0] - player.pos.x, G.altar[2] - player.pos.z) < 4.6 && lot.n >= ops.length) { burst(G.altar[0], G.altar[1] + 4, G.altar[2], '#fff2a8', 40, 5, 0.12); stat('altar'); }
+}
+function kingFight(dt) {
+  if (mobs.some(m => m.kind === 'boss') || Math.hypot(G.altar[0] - player.pos.x, G.altar[2] - player.pos.z) > 34 || (bossT -= dt) > 0) return;
+  bossT = 6;
+  if (!isNight()) G.time = DAY + 3;                                  // Король приносит ночь
+  const s = wildSpot(9, 17) ?? spotNear(8, 18);
+  if (!s) return;
+  addMob('boss', ...s).brave = true;
+  toast('КОРОЛЬ ЗОМБИ!', null, true);
+  sound(110, 1.2, 'sawtooth', 45, 0.2);
+  shake = 0.5;
+  if (!buddy) callBuddy();                                           // Мамкинс приходит на помощь
+}
+function finale() {
+  G.hero = true;
+  if (isNight()) newDay();
+  for (const m of mobs) if (!m.animal && !m.dead) { m.dead = 0.001; burst(m.pos.x, m.pos.y + 1, m.pos.z, '#ffd23e', 14, 4, 0.16); }
+  party = 14;
+  fade();
+  give('rifle3', 1);
+  give('eggGold', 2);
+}
+function celebrate(dt) {                                             // салют над алтарём
+  const before = party;
+  party -= dt;
+  if (before > 10.5 && party <= 10.5) return openTalk(FINALE, () => toast('Ты — герой города! Игра продолжается', null, true));
+  if (Math.random() > dt * 2.6) return;
+  const [x, y, z] = G.altar, a = Math.random() * 6.28, d = 3 + Math.random() * 7;
+  burst(x + Math.cos(a) * d, y + 9 + Math.random() * 6, z + Math.sin(a) * d, ['#ff5f8f', '#ffd23e', '#8fd3ff', '#a6e35f', '#c78bff'][Math.floor(Math.random() * 5)], 34, 7, 0.22);
+  noise(0.35, 0.16, 900);
+  sound(500 + Math.random() * 500, 0.3, 'triangle', 200, 0.06);
+}
+
+// ---------------------------------------------------------------- миссии от жителей города
+const JOBS = [
+  ['bring', 'planks', 10, 'Мне не хватает досок для крыши!'], ['do', 'petted', 4, 'Зверям грустно. Погладь их, пожалуйста!'], ['bring', 'wheat', 3, 'Хочу испечь булочки, но нет пшеницы.'],
+  ['do', 'beaten', 5, 'Я боюсь зомби! Помоги их прогнать!'], ['bring', 'orange', 2, 'Очень хочется апельсинового сока!'], ['do', 'built', 12, 'Город станет ещё красивее, если ты что-нибудь построишь!'],
+  ['bring', 'stone', 8, 'Дорога закончилась! Нужен камень.'], ['do', 'eggs', 3, 'Мои курочки опять потеряли яйца!'], ['bring', 'flower', 3, 'Хочу подарить маме букет цветов.'],
+  ['bring', 'fish', 2, 'Мой котик проголодался. Нужна рыба!'], ['bring', 'iron', 4, 'Сломалась кирка! Нужно железо.'], ['bring', 'tomato', 3, 'Варю кетчуп, а помидоров нет!'], ['do', 'hatched', 1, 'Обожаю малышей! Пусть кто-нибудь вылупится!'],
+];
+const DO_TITLE = { petted: 'Погладь зверей', beaten: 'Прогони зомби', built: 'Поставь блоки', eggs: 'Собери яйца', hatched: 'Дождись малыша из яйца' };
+const PRIZES = [['eggGold', 1], ['lamp', 10], ['gold', 3], ['kinder', 3], ['red', 16], ['medkit', 2], ['blue', 16], ['eggColor', 3], ['glass', 16], ['tnt', 4]];
+const jobsOpen = () => !creative() && (G.hero || (G.told > 4 && G.step > 4));
+const offers = b => { const i = bots.indexOf(b); return jobsOpen() && !G.side && (i + 12 - G.jobs * 5 % 12) % 4 === 0; };
+const jobOf = b => JOBS[(G.jobs + (bots.indexOf(b) >> 2) * 4) % JOBS.length];
+const sideCount = s => s.kind === 'bring' ? Math.min(count(s.key), s.n) : clamp((G.stats[s.key] ?? 0) - s.base, 0, s.n);
+const sideTitle = s => s.kind === 'bring' ? `${ITEM[s.key].name} для ${s.who}` : DO_TITLE[s.key];
+// Возвращает true, если разговор был про миссию.
+function talkJob(b) {
+  if (G.side?.who === b.name) {
+    const s = G.side;
+    if (sideCount(s) < s.n) { chat(b.name, `Жду! ${sideTitle(s)}: ${sideCount(s)} из ${s.n}`); return true; }
+    if (s.kind === 'bring') take(s.key, s.n);
+    G.side = null;
+    G.jobs++;
+    openTalk([[b.name, pickOne(['Ура! Огромное спасибо!', 'Вот это помощь! Спасибо!', 'Круто! Ты настоящий друг!'])]], () => {
+      give(...s.prize);
+      stat('jobs');
+      toast('Миссия выполнена!', null, true);
+      [659, 784, 988, 1319].forEach((f, i) => setTimeout(() => sound(f, 0.16, 'triangle', f, 0.11), i * 90));
+      hearts({ pos: b.pos, tall: 1.9 }, 16);
+    });
+    return true;
+  }
+  if (!offers(b)) return false;
+  const [kind, key, n, text] = jobOf(b), prize = PRIZES[(G.jobs * 3 + bots.indexOf(b)) % PRIZES.length];
+  openTalk([[b.name, text], [b.name, `${kind === 'bring' ? `Принеси мне: ${ITEM[key].name}, ${n} шт.` : `${DO_TITLE[key]}: ${n}.`} А я дам тебе подарок: ${ITEM[prize[0]].name}, ${prize[1]} шт.`]], () => {
+    G.side = { who: b.name, kind, key, n, prize, base: G.stats[key] ?? 0 };
+    toast('Новая миссия!', null, true);
+  });
+  return true;
+}
+let sideT = 0, sideReady = false;
+function updateSide(dt) {
+  if ((sideT -= dt) > 0) return;
+  sideT = 0.4;
+  const s = G.side, ready = !!s && sideCount(s) >= s.n, b = ready && bots.find(b => b.name === s.who);
+  if (ready && !sideReady) { toast(`Готово! Вернись к ${s.who}`, null, true); sound(784, 0.2, 'triangle', 988, 0.1); }
+  sideReady = ready;
+  sideMark = b ? [b.pos.x, b.pos.y, b.pos.z] : null;
+}
+
+// ---------------------------------------------------------------- разговоры
+function openTalk(lines, then) {
+  talk = { lines, i: 0, then, since: performance.now(), blip: 0, shown: -1 };
+  mouse.left = mouse.right = mouse.use = false;
+  show('talk');
+}
+const lineDone = () => (performance.now() - talk.since) / 24 >= talk.lines[talk.i][1].length;
+function nextTalk() {
+  if (performance.now() - talk.since < 250) return;
+  if (!lineDone()) { talk.since = -1e9; return; }                    // первый щелчок дописывает фразу
+  if (++talk.i >= talk.lines.length) return endTalk();
+  talk.since = performance.now();
+}
+function endTalk() {
+  const then = talk.then;
+  talk = null;
+  useT = fireT = 0.3;
+  show('playing');
+  lockMouse();
+  then?.();
+}
+function drawTalk() {
+  if (state !== 'talk' || !talk) return;
+  const [who, text] = talk.lines[talk.i], n = Math.floor((performance.now() - talk.since) / 24);
+  if (talk.shown !== talk.i) {
+    talk.shown = talk.i;
+    $('talk-face').src = FACE[who] ?? FACE.block;
+    $('talk-name').textContent = WHO[who] ?? who;
+    $('talk').dataset.who = who;
+    talk.blip = 0;
+  }
+  setText('talk-text', text.slice(0, n));
+  $('talk-more').style.opacity = n >= text.length ? 1 : 0.25;
+  if (n < text.length && n > talk.blip) { talk.blip = n + 4; const [f, wave] = HOWL[who] ?? [360, 'triangle']; sound(f * (0.9 + Math.random() * 0.25), 0.05, wave, f, 0.05); }
+}
+
+// ---------------------------------------------------------------- картинка: лучи, осколок, кристалл, стрелка к цели
+const crystalMaterial = new THREE.MeshLambertMaterial({ color: '#ffe36b', emissive: '#ffb81f', emissiveIntensity: 0.75, flatShading: true });
+function buildStory() {
+  const gem = new THREE.OctahedronGeometry(0.3, 0);
+  gem.scale(0.7, 1.5, 0.7);
+  shardMesh = new THREE.Mesh(gem, crystalMaterial);
+  altarMesh = new THREE.Group();
+  for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(gem, crystalMaterial); altarMesh.add(m); }
+  const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 0), crystalMaterial);
+  core.scale.set(0.8, 1.5, 0.8);
+  altarMesh.add(core);
+  const fade = canvasTexture(4, 64, g => { const l = g.createLinearGradient(0, 0, 0, 64); l.addColorStop(0, 'rgba(255,255,255,0)'); l.addColorStop(0.75, 'rgba(255,255,255,.75)'); l.addColorStop(1, 'rgba(255,255,255,1)'); g.fillStyle = l; g.fillRect(0, 0, 4, 64); });
+  beams = ['#ffe36b', '#8fe3ff'].map(color => { const g = new THREE.CylinderGeometry(0.28, 0.28, 44, 12, 1, true); g.translate(0, 22, 0); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, map: fade, transparent: true, opacity: 0.55, depthWrite: false, fog: false, side: THREE.DoubleSide })); m.renderOrder = 3; return m; });
+  scene.add(shardMesh, altarMesh, ...beams);
+}
+function pointTo(id, mark, on) {
+  const el = $(id), d = mark && Math.hypot(mark[0] - player.pos.x, mark[2] - player.pos.z);
+  el.hidden = !on || !mark || d < 5;
+  if (el.hidden) return;
+  _v.set(mark[0], mark[1] + (mark[3] ? 4.1 : 2.6), mark[2]).project(camera);
+  const back = _v.z > 1, w = innerWidth, h = innerHeight;
+  let x = _v.x, y = -_v.y;
+  if (back) { x = -x; y = 0.8; if (Math.abs(x) < 0.9) x = x < 0 ? -0.9 : 0.9; }
+  const out = back || Math.abs(x) > 0.9 || Math.abs(y) > 0.72;
+  x = clamp(x, -0.9, 0.9); y = clamp(y, -0.6, 0.45);
+  el.style.transform = `translate(${(x + 1) / 2 * w}px, ${(y + 1) / 2 * h}px) translate(-50%, -100%)`;
+  el.firstElementChild.style.transform = `rotate(${out ? (x < -0.85 ? 90 : x > 0.85 ? -90 : 0) : 0}deg)`;
+  el.lastElementChild.textContent = `${Math.round(d)} м`;
+}
+let bangTexture;
+function drawStory() {
+  const now = performance.now() / 1000, on = state === 'playing' || state === 'talk', m = mission();
+  drawTalk();
+  const s = m?.shard && G.told === G.step && G.shard;
+  shardMesh.visible = !!s;
+  if (s) { shardMesh.position.set(s[0], s[1] + 0.8 + Math.sin(now * 2) * 0.15, s[2]); shardMesh.rotation.y = now * 1.6; }
+  altarMesh.visible = !!G?.altar && G.step >= MISSIONS.length - 2;
+  if (altarMesh.visible) {
+    altarMesh.position.set(G.altar[0], G.altar[1] + 4.4 + Math.sin(now * 1.2) * 0.12, G.altar[2]);
+    altarMesh.rotation.y = now * (G.hero ? 1 : 0.4);
+    altarMesh.children.forEach((c, i) => { if (i === 5) { c.visible = G.hero; return; } c.visible = i < (G.hero ? 5 : 4); const a = i * 1.2566, r = G.hero ? 1.15 : 0.9; c.position.set(Math.cos(a) * r, Math.sin(now * 1.5 + i) * 0.1, Math.sin(a) * r); });
+  }
+  [storyMark, sideMark].forEach((p, i) => { const b = beams[i]; b.visible = on && !!p && !p[3] && Math.hypot(p[0] - player.pos.x, p[2] - player.pos.z) > 3; if (b.visible) { b.position.set(p[0], p[1], p[2]); b.material.opacity = 0.5 + Math.sin(now * 3) * 0.12; } });
+  pointTo('way', storyMark, state === 'playing');
+  pointTo('way-side', sideMark, state === 'playing');
+  for (const b of bots) {                                            // знак «!» над теми, у кого есть миссия
+    const wants = b.here && !!G && (offers(b) || (sideReady && G.side?.who === b.name));
+    if (!wants && !b.bang) continue;
+    if (!b.bang) {
+      bangTexture ??= canvasTexture(64, 64, g => { g.fillStyle = '#ffcf3a'; g.strokeStyle = '#5a3a00'; g.lineWidth = 5; g.beginPath(); g.arc(32, 32, 27, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#5a3a00'; g.fillRect(27, 13, 10, 24); g.fillRect(27, 42, 10, 10); });
+      b.bang = new THREE.Sprite(new THREE.SpriteMaterial({ map: bangTexture, depthWrite: false }));
+      b.bang.scale.setScalar(0.6);
+      scene.add(b.bang);
+    }
+    b.bang.visible = wants && b.root.visible;
+    b.bang.position.set(b.pos.x, b.pos.y + 2.85 + Math.sin(now * 4) * 0.08, b.pos.z);
+  }
+  if (!G) return;
+  setText('mission', creative() ? 'Строй что хочешь! Держи пробел, чтобы летать' : m ? (G.told === G.step ? `${m.title}${goalOf(m) > 1 ? `: ${clamp(progress(m), 0, goalOf(m))}/${goalOf(m)}` : ''}` : '…') : 'Город спасён! Помогай жителям: ищи знак «!»');
+  setText('side', G.side && !creative() ? `Миссия: ${sideReady ? `вернись к ${G.side.who}` : `${sideTitle(G.side)}: ${sideCount(G.side)}/${G.side.n}`}` : '');
+  $('shards').hidden = creative();
+  if ($('shards').dataset.n !== `${G.shards}`) { $('shards').dataset.n = G.shards; [...$('shards').children].forEach((el, i) => el.classList.toggle('on', i < G.shards)); }
+}
+const storyLine = () => creative() ? 'Режим строителя' : `${mission() ? `Глава ${mission().ch + 1} из 5. ${CHAPTERS[mission().ch]}` : 'Сюжет пройден!'} · Осколки: ${G.shards} из 5 · Миссии: ${G.jobs}`;
 
 // ---------------------------------------------------------------- игрок: урон, еда, выстрелы, блоки
 function hurtPlayer(dmg, px, pz) {
@@ -2326,6 +2761,7 @@ function placeItem(key) {
     if (!free(x, y, z) || (SOLID[item.block] && blocked(x, y, z))) return;
     if (CROSS[item.block] && !OPAQUE[get(x, y - 1, z)]) return;
     setBlock(x, y, z, item.block);
+    stat('built');
   }
   take(key);
   useT = 0.2;
@@ -2385,7 +2821,7 @@ function openWorld({ mode, fresh }) {
   callWait = { food: 0, help: 0 };
   petAim = titleSpots = null;
   for (const p of pets) p.away = true;
-  G = { seed: Math.floor(random() * 2 ** 31), mode, inv: mode === 'creative' ? {} : { rifle1: 1, pick1: 1, nuggets: 3 }, sel: 0, hp: 20, food: 20, time: 8, day: 1, kills: 0, quest: 0, stats: {}, armor: false, home: null, pos: null, yaw: 0.6, bossDay: [], pets: {}, clock: 0, met: [], fans: [], nest: [], city: null,
+  G = { seed: Math.floor(random() * 2 ** 31), mode, inv: mode === 'creative' ? {} : { rifle1: 1, pick1: 1, nuggets: 3 }, sel: 0, hp: 20, food: 20, time: 8, day: 1, kills: 0, step: 0, told: -1, base: 0, shards: 0, shard: null, guarded: false, altar: null, hero: false, side: null, jobs: 0, stats: {}, armor: false, home: null, pos: null, yaw: 0.6, bossDay: [], pets: {}, clock: 0, met: [], fans: [], nest: [], city: null,
     hot: mode === 'creative' ? ['rifle3', 'pick2', 'planks', 'brick', 'glass', 'red', 'fridge', 'lamp', 'tnt'] : ['rifle1', 'pick1', 'nuggets', null, null, null, null, null, null], ...old, edits: new Map() };
   generate(G.seed);
   if (old) {
@@ -2402,7 +2838,9 @@ function openWorld({ mode, fresh }) {
   placePlayer(G.pos);
   look.yaw = G.yaw;
   look.pitch = -0.15;
-  if (old && !old.city && G.quest >= 4) G.quest += 3;                // в старом мире новые задания уже позади
+  talkT = old ? 2.5 : 1.2;
+  waited = party = 0;
+  storyMark = sideMark = talk = null;
   G.city ??= planCity();
   placeBots();
   for (const [kind, x, y, z, grow] of G.fans) if (KIND[kind]) Object.assign(addMob(kind, x, y, z), { grow, fan: true });
@@ -2452,11 +2890,9 @@ function updateHud(dt) {
   setText('ammo', gun ? (reloadT > 0 ? 'Перезарядка…' : `${ammo[key] ?? gun.mag} / ${gun.mag}`) : '');
   const left = Math.ceil(isNight() ? DAY + NIGHT - G.time : DAY - G.time);
   setText('clock', `День ${G.day} · ${isNight() ? 'НОЧЬ, до утра' : 'до ночи'} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`);
-  const q = QUESTS[G.quest];
-  setText('quest', creative() ? 'Строй что хочешь! Держи пробел, чтобы летать' : q ? `${q[0]}${q[2] > 1 ? `: ${Math.min(G.stats[q[1]] ?? 0, q[2])}/${q[2]}` : ''}` : 'Все задания выполнены! Строй и выживай');
   let hint = '';
   if (petAim) { const k = PET[petAim.kind]; hint = G.pets[petAim.kind] ? `${k.name} тебя любит! Правая кнопка — погладить` : count(k.likes) ? `Правая кнопка — угостить. ${k.name} любит: ${ITEM[k.likes].name}` : `${k.name} хочет дружить! Найди угощение: ${ITEM[k.likes].name}`; }
-  else if (botAim) hint = `Правая кнопка — поздороваться с ${botAim.name}`;
+  else if (botAim) hint = offers(botAim) ? `Правая кнопка — у ${botAim.name} есть миссия!` : `Правая кнопка — поздороваться с ${botAim.name}`;
   else if (beastAim) hint = `${beastAim.grow < 1 ? 'Малыш: ' : ''}${BEAST[beastAim.kind]?.name ?? 'Курочка'}. Правая кнопка — погладить`;
   else if (target?.id === B.FURN) { const f = furn.get(at(target.x, target.y, target.z)); hint = f && HINT[f.key]?.(f) || ''; }
   else if (target?.id === B.CRATE) hint = 'Подарок! Разбей киркой';
@@ -2626,6 +3062,16 @@ function build() {
   scene.add(figure.root);
   makePets();
   makeBots();
+  buildStory();
+  {                                                                  // портреты: голова и плечи
+    const bust = f => { for (const k of ['legL', 'legR']) f.root.remove(f[k]); return f.root; };
+    const kingBody = buildMob('boss');
+    kingBody.root.remove(kingBody.armL, kingBody.armR);
+    renderIcons([['mam', bust(makeMam())], ['king', bust(kingBody)], ...Object.keys(PET).map(k => [k, drawn(k)]),
+      ...bots.map((b, i) => { const c = b.root.clone(); c.visible = true; c.remove(...c.children.filter((_, k) => k < 4 || k > 5)); return [i ? b.name : 'block', c]; })].map(([k, m]) => [k, m, { face: PET[k] ? 0.5 : 0.34 }]), 192, FACE);
+    FACE[NICKS[0]] = FACE.block;
+    $('call-face').src = FACE.mam;
+  }
   fpHold = new THREE.Group();
   camera.add(fpHold);
 
@@ -2753,6 +3199,8 @@ function update(dt) {
   updateBuddy(dt);
   updateEggs(dt);
   updateBots(dt);
+  updateStory(dt);
+  if (state !== 'playing') return;
   pets.forEach((p, i) => updatePet(p, i, dt));
   for (const b of bombs) if ((b.fuse -= dt) <= 0) { b.done = true; scene.remove(b.mesh); explode(b); }
   if (bombs.some(b => b.done)) bombs = bombs.filter(b => !b.done);
@@ -2983,6 +3431,7 @@ function draw(dt, alpha) {
     if (state === 'title') { titleSpots = null; refreshTitle(); }
     document.body.dataset.state = state;
     drawnState = state;
+    if (state === 'paused') $('story-line').textContent = storyLine();
   }
   let budget = 4;
   for (const c of dirty) { if (!budget--) break; buildChunk(c); dirty.delete(c); }
@@ -2996,9 +3445,10 @@ function draw(dt, alpha) {
   drawPets(dt);
   drawBots(dt);
   drawEggs();
+  drawStory();
   if (state === 'playing') rebuildLazily(dt);
 
-  const running = state !== 'paused' && state !== 'bag' && state !== 'call' && state !== 'help';
+  const running = state !== 'paused' && state !== 'bag' && state !== 'call' && state !== 'help' && state !== 'talk';
   const step = running ? dt : 0;
   for (let i = 0; i < BITS; i++) {
     const b = bits[i];
@@ -3050,7 +3500,7 @@ $('best').textContent = best === null ? '—' : formatScore(best);
 
 function show(next) {
   state = next;
-  for (const id of ['title', 'paused', 'over', 'help', 'bag', 'call']) $(id).classList.toggle('show', id === next || (id === 'over' && next === 'won'));
+  for (const id of ['title', 'paused', 'over', 'help', 'bag', 'call', 'talk']) $(id).classList.toggle('show', id === next || (id === 'over' && next === 'won'));
 }
 
 function startRound() {
@@ -3097,6 +3547,9 @@ function frame() {
     else if (wasPressed('leave') && history.length > 1) history.back();   // back to Game Vibes, mid-round
   } else if (state === 'bag') {
     if (wasPressed('pause') || wasPressed('bag')) closeBag();
+  } else if (state === 'talk') {
+    if (wasPressed('pause')) endTalk();
+    else if (wasPressed('action') || wasClicked(0)) nextTalk();
   } else if (state === 'call') {
     if (wasPressed('pause')) closeCall();
     else if (wasPressed('slot1')) ask('food');
