@@ -224,7 +224,7 @@
   <table class="pads">
     <tr><td><span class="key">Левый стик</span></td><td>Ходить. Нажми на него, чтобы бежать</td></tr>
     <tr><td><span class="key">Правый стик</span></td><td>Смотреть вокруг. Нажми: вид из глаз или со спины</td></tr>
-    <tr><td><span class="key">R2</span></td><td>Стрелять, ломать блоки</td></tr>
+    <tr><td><span class="key">R2</span></td><td>Стрелять, бить мечом, ломать блоки киркой</td></tr>
     <tr><td><span class="key">L2</span> <span class="key">○</span></td><td>Поставить блок или яйцо, съесть, открыть, погладить, поздороваться. L2 с автоматом — прицел</td></tr>
     <tr><td><span class="key">✕</span></td><td>Прыгать, плыть вверх, выбрать в меню</td></tr>
     <tr><td><span class="key">L1</span> <span class="key">R1</span></td><td>Выбрать вещь</td></tr>
@@ -237,7 +237,7 @@
     <tr><td>Мышь или <span class="key">стрелки</span></td><td>Смотреть вокруг</td></tr>
     <tr><td><span class="key">Пробел</span></td><td>Прыгать, плыть вверх</td></tr>
     <tr><td><span class="key">Shift</span></td><td>Бежать</td></tr>
-    <tr><td>Левая кнопка или <span class="key">Enter</span></td><td>Стрелять, ломать блоки</td></tr>
+    <tr><td>Левая кнопка или <span class="key">Enter</span></td><td>Стрелять, бить мечом, ломать блоки киркой</td></tr>
     <tr><td>Правая кнопка или <span class="key">F</span></td><td>Поставить блок или яйцо, съесть, открыть, погладить зверя, поздороваться</td></tr>
     <tr><td><span class="key">1</span>–<span class="key">9</span> или колёсико</td><td>Выбрать вещь</td></tr>
     <tr><td><span class="key">E</span></td><td>Сумка и крафт</td></tr>
@@ -964,6 +964,11 @@ function makeRifle(body, dark, glow, kind) {
 }
 const makePick = (head, stick) => group(mesh(rbox(0.05, 0.62, 0.05, 0.012), stick, 0, 0.1, 0), mesh(rbox(0.07, 0.08, 0.26, 0.015), head, 0, 0.4, 0),
   mesh(rbox(0.06, 0.07, 0.17, 0.015), head, 0, 0.365, -0.19, -0.45), mesh(rbox(0.06, 0.07, 0.17, 0.015), head, 0, 0.365, 0.19, 0.45));
+// Меч: лезвие с острым концом, дол посередине, перекладина и рукоять. Смотрит вверх.
+const makeSword = (blade, edge, guard, grip, long = 0.82) => group(
+  mesh(geo(`blade${long}`, () => { const s = new THREE.Shape(); s.moveTo(-0.075, 0); s.lineTo(0.075, 0); s.lineTo(0.065, long - 0.14); s.lineTo(0, long); s.lineTo(-0.065, long - 0.14); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: 0.012, bevelThickness: 0.014, bevelSize: 0.012, bevelSegments: 1 }); g.translate(0, 0, -0.006); g.rotateY(Math.PI / 2); return g; }), blade, 0, 0.12, 0),
+  mesh(rbox(0.05, long - 0.24, 0.035, 0.008), edge, 0, 0.12 + (long - 0.24) / 2, 0), mesh(rbox(0.09, 0.07, 0.36, 0.025), guard, 0, 0.1, 0), ...[-1, 1].map(s => mesh(ball(0.045), guard, 0, 0.115, s * 0.18)),
+  mesh(tube(0.034, 0.034, 0.24, 10), grip, 0, -0.05, 0), mesh(ball(0.055), guard, 0, -0.19, 0));
 const ingot = color => group(mesh(geo('ingot', () => { const g = new THREE.CylinderGeometry(0.17, 0.25, 0.16, 4, 1); g.rotateY(Math.PI / 4); g.scale(1.5, 1, 0.85); return g; }), color));
 const bowl = color => mesh(geo('bowl', () => new THREE.LatheGeometry([[0, 0], [0.12, 0], [0.13, 0.03], [0.24, 0.12], [0.29, 0.24], [0.265, 0.24], [0.2, 0.13], [0, 0.08]].map(([x, y]) => new THREE.Vector2(x, y)), 24)), color, 0, -0.15, 0);
 const noodles = () => [0, 1, 2, 3, 4, 5].map(i => mesh(geo('noodle', () => new THREE.TorusGeometry(0.12, 0.022, 6, 18)), i % 2 ? '#ffe08a' : '#f7cf62', Math.cos(i * 1.05) * 0.08, 0.06 + i % 3 * 0.025, Math.sin(i * 1.05) * 0.08, Math.PI / 2 + Math.sin(i * 2) * 0.5, Math.cos(i * 3) * 0.5));
@@ -982,6 +987,8 @@ const phoneMaterial = () => _mats.phone ??= new THREE.MeshBasicMaterial({ map: c
 const MODEL = {
   egg: () => group(eggModel('egg')), eggColor: () => group(eggModel('eggColor')), eggGold: () => group(eggModel('eggGold')),
   rifle1: () => makeRifle('#5a6472', '#2d333d', '#4fc3f7', 1), rifle2: () => makeRifle('#3f7fe5', '#22304f', '#ffcf3a', 2), rifle3: () => makeRifle('#ffc42e', '#6b4a10', '#ff4f6d', 3),
+  sword1: () => makeSword('#c4935a', '#a87440', '#7a5230', '#5d3c21', 0.72), sword2: () => makeSword('#dfe7f2', '#aebace', '#3f7fe5', '#5d3c21'),
+  sword3: () => makeSword(new THREE.MeshLambertMaterial({ color: '#ff9a2e', emissive: '#ff4a00', emissiveIntensity: 0.7 }), new THREE.MeshBasicMaterial({ color: '#ffe36b' }), '#ffcf3a', '#7a1f14', 0.94),
   pick1: () => makePick('#a9b0ba', '#8a5d3b'), pick2: () => makePick('#58e0e6', '#5d3c21'),
   iron: () => ingot('#d9dee6'), gold: () => ingot('#ffcf3a'),
   nuggets: () => group(mesh(tube(0.21, 0.16, 0.26, 20), '#e5483f', 0, -0.05, 0), mesh(tube(0.213, 0.19, 0.07, 20), '#ffffff', 0, -0.03, 0),
@@ -1065,6 +1072,8 @@ const ITEM = {
   rifle1: { name: 'Автомат', gun: { dmg: 5, rate: 7, mag: 30, color: '#8fe3ff' } },
   rifle2: { name: 'Быстрый автомат', gun: { dmg: 7, rate: 13, mag: 60, color: '#ffe36b' } },
   rifle3: { name: 'Мега-автомат', gun: { dmg: 18, rate: 11, mag: 99, color: '#ff7f9a' } },
+  // sword: урон, reach — докуда достаёт, fire — сколько секунд враг потом горит
+  sword1: { name: 'Деревянный меч', sword: { dmg: 11, reach: 3, color: '#ffffff' } }, sword2: { name: 'Железный меч', sword: { dmg: 20, reach: 3.3, color: '#bfe6ff' } }, sword3: { name: 'Огненный меч', sword: { dmg: 34, reach: 3.7, fire: 3, color: '#ff9a2e' } },
   pick1: { name: 'Кирка', pick: 2.2 }, pick2: { name: 'Супер-кирка', pick: 5 },
   nuggets: { name: 'Наггетсы', food: 6, heal: 2 }, fish: { name: 'Рыба', food: 5, heal: 2 }, pasta: { name: 'Макароны', food: 7, heal: 2 },
   cheese: { name: 'Сыр', food: 4, heal: 2 }, ketchup: { name: 'Кетчуп', food: 2, heal: 1, speed: 25 }, rolls: { name: 'Роллы', food: 8, heal: 4 },
@@ -1096,6 +1105,7 @@ const RECIPES = [
     ['table', 1, { planks: 3 }], ['chair', 1, { planks: 2 }], ['glass', 2, { sand: 2 }], ['brick', 4, { stone: 4 }], ['red', 4, { flower: 1, tomato: 1 }], ['blue', 4, { flower: 1, stone: 1 }], ['yellow', 4, { flower: 1, wheat: 1 }],
   ]],
   ['Против зомби', [
+    ['sword1', 1, { wood: 1, planks: 2 }], ['sword2', 1, { iron: 4, planks: 1 }], ['sword3', 1, { gold: 5, iron: 3 }],
     ['pick2', 1, { iron: 3, planks: 2 }], ['rifle2', 1, { iron: 8, planks: 4 }], ['rifle3', 1, { gold: 8, iron: 8 }], ['armor', 1, { iron: 6 }], ['turret', 1, { iron: 5, stone: 5 }], ['tnt', 2, { sand: 4, iron: 1 }],
   ]],
 ];
@@ -1122,7 +1132,7 @@ function renderIcons(list = Object.keys(ITEM).map(key => [key, modelOf(key), ITE
   const gamma = Uint8Array.from({ length: 256 }, (_, i) => { const v = i / 255; return Math.round(255 * (v < 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)); });
   renderer.setClearColor('#000000', 0);
   for (const [key, m, item] of list) {
-    m.rotation.set(0, item.face ? 3.7 : item.gun ? -0.35 : item.pick ? -0.78 : key === 'phone' ? 0.5 : item.furn ? 0.25 : 0, 0);
+    m.rotation.set(0, item.face ? 3.7 : item.gun ? -0.35 : item.pick || item.sword ? -0.78 : key === 'phone' ? 0.5 : item.furn ? 0.25 : 0, 0);
     stage.add(m);
     m.updateMatrixWorld(true);
     bounds.setFromObject(m).getCenter(centre);
@@ -1179,7 +1189,7 @@ function give(key, n = 1, quiet = false) {
   G.inv[key] = (G.inv[key] ?? 0) + n;
   const item = ITEM[key];
   if (!item.raw && !G.hot.includes(key)) {
-    const older = { rifle2: ['rifle1'], rifle3: ['rifle2', 'rifle1'], pick2: ['pick1'] }[key]?.map(k => G.hot.indexOf(k)).find(i => i >= 0) ?? -1;
+    const older = { rifle2: ['rifle1'], rifle3: ['rifle2', 'rifle1'], pick2: ['pick1'], sword2: ['sword1'], sword3: ['sword2', 'sword1'] }[key]?.map(k => G.hot.indexOf(k)).find(i => i >= 0) ?? -1;
     const free = older >= 0 ? older : G.hot.indexOf(null);
     if (free >= 0) G.hot[free] = key;
   }
@@ -1337,11 +1347,13 @@ function inSun(x, y, z) {
 function burn(m, dt) {
   m.sunT = (m.sunT ?? 0) - dt;
   if (m.sunT <= 0) { m.sunT = 0.25; m.fire = m.age > 1 && !m.brave && ((sunUp() && inSun(m.pos.x, m.pos.y + 0.5, m.pos.z)) || (G.hero && Math.hypot(m.pos.x - G.altar[0], m.pos.z - G.altar[2]) < 24)); }      // храбрых солнце не берёт; кристалл светит и ночью
+  if (m.blaze > 0) { m.blaze -= dt; m.fire = true; }                 // огненный меч поджигает даже храбрых
   if (!m.fire) return;
   m.hp -= KIND[m.kind].hp / (m.kind === 'boss' ? 30 : 7) * dt;       // король держится дольше
   if (Math.random() < dt * 22) burst(m.pos.x, m.pos.y + Math.random() * m.tall, m.pos.z, Math.random() < 0.5 ? '#ff8a1f' : '#ffd23e', 1, 1.6, 0.16 * m.size);
   if (Math.random() < dt * 2.5) noise(0.2, 0.04, 3500);
   if (m.hp > 0) return;
+  if (m.blaze > 0) return hurtMob(m, 1);                             // сгорел от меча — это победа героя
   m.dead = 0.001;                                                    // сгорел сам: очков и добычи нет
   stat('beaten');
   burst(m.pos.x, m.pos.y + 0.9, m.pos.z, '#55555c', 18, 2.5, 0.2);
@@ -2757,6 +2769,20 @@ function updateShells(dt) {
   for (const s of shells) {
     s.t += dt;
     const k = Math.min(1, s.t / SHELL_TIME);
+    if (s.back) {
+      const q = Math.min(1, s.t / 0.6);
+      if (ufo) s.to.copy(ufo.pos);
+      s.mesh.position.lerpVectors(s.from, s.to, q);
+      s.mesh.rotation.set(s.t * 14, s.t * 9, 0);
+      if (q < 1) continue;
+      s.done = true;
+      scene.remove(s.mesh, s.ring);
+      s.ring.material.dispose();
+      burst(s.to.x, s.to.y, s.to.z, '#ffb13d', 30, 8, 0.28);
+      noise(0.6, 0.3, 500);
+      if (ufo) hurtUfo(60);
+      continue;
+    }
     s.mesh.position.lerpVectors(s.from, s.to, k);
     s.mesh.position.y = lerp(s.from.y - 1, s.to.y + 0.3, k * k);
     s.mesh.rotation.set(s.t * 6, s.t * 4, 0);
@@ -2927,6 +2953,49 @@ function reload() {
   setTimeout(() => noise(0.08, 0.18, 2200), 700);
 }
 const _from = new V3(), _dir = new V3(), _to = new V3(), _muzzle = new V3();
+// ---- мечи: один взмах достаёт всех врагов перед героем, а бомбу инопланетян отбивает обратно
+let slashDir = 1, slashT = 0, slashMesh, wearyT = 0;
+function slash(sword, aimed) {
+  hitT = 0.38;
+  swing = 1;
+  slashDir = -slashDir;
+  slashT = 1;
+  slashMesh.material.color.set(sword.color);
+  slashMesh.scale.setScalar(sword.reach / 3.2);
+  noise(0.13, 0.12, 3200);
+  sound(520, 0.12, 'triangle', 240, 0.05);
+  const fx = -Math.sin(look.yaw), fz = -Math.cos(look.yaw), eye = new V3(player.pos.x, player.pos.y + 1.2, player.pos.z), to = new V3();
+  let n = 0;
+  for (const m of [...mobs]) {
+    if (m.dead || (m.animal && m.kind !== 'rooster' && m !== aimed)) continue;      // мирных зверей случайно не заденет
+    const dx = m.pos.x - eye.x, dz = m.pos.z - eye.z, d = Math.hypot(dx, dz), gap = d - m.r * m.size;
+    if (m !== aimed && (gap > sword.reach || (d > 0.8 && (dx * fx + dz * fz) / d < 0.35) || m.pos.y - eye.y > 2.4 || eye.y - m.pos.y - m.tall > 1.4)) continue;
+    to.set(dx, m.pos.y + m.tall * 0.6 - eye.y, dz);
+    const far = to.length();
+    if (raycast(eye, to.divideScalar(far || 1), Math.max(0, far - m.r), isWall)) continue;      // сквозь стену не бьёт
+    n++;
+    if (sword.fire && !m.animal) m.blaze = sword.fire;
+    burst(m.pos.x, m.pos.y + m.tall * 0.6, m.pos.z, sword.color, 5, 3, 0.1);
+    hurtMob(m, sword.dmg);
+    m.vel.x += dx / (d || 1) * 7 / m.size; m.vel.z += dz / (d || 1) * 7 / m.size; m.vel.y = Math.max(m.vel.y, 3.2 / m.size);
+  }
+  for (const s of shells) if (!s.back && ufo && s.mesh.position.distanceTo(eye) < sword.reach + 1.6) {
+    s.back = true; s.t = 0; s.from.copy(s.mesh.position); s.ring.visible = false; n++;
+    toast('Бомба отбита!', null, true);
+    sound(700, 0.25, 'square', 1500, 0.08);
+  }
+  if (n) { noise(0.09, 0.22, 1400); shake = Math.max(shake, 0.1); rumble(0.5, 0.3, 110); }
+  else if (target && target.id !== B.FURN && wearyT < G.clock) { wearyT = G.clock + 25; toast('Меч — для врагов. Блоки ломай киркой', 'pick1'); }
+}
+function drawSlash(dt) {
+  slashT = Math.max(0, slashT - dt * 5.5);
+  slashMesh.visible = slashT > 0 && state === 'playing';
+  if (!slashMesh.visible) return;
+  const k = 1 - slashT;
+  slashMesh.position.set(player.pos.x, figure.root.position.y + (figure.eye ? 0.75 : 1.15), player.pos.z);
+  slashMesh.rotation.set(look.first ? 0.25 : 0.62, look.yaw + slashDir * (0.75 - k * 1.5), 0.3 * slashDir, 'YXZ');
+  slashMesh.material.opacity = Math.sin(Math.min(1, slashT * 1.2) * Math.PI / 2) * 0.75;
+}
 function shoot(gun) {
   const key = held();
   if (reloadT > 0) return;
@@ -3068,14 +3137,15 @@ function openWorld({ mode, fresh }) {
   callWait = { food: 0, help: 0 };
   petAim = titleSpots = null;
   for (const p of pets) p.away = true;
-  G = { seed: Math.floor(random() * 2 ** 31), mode, inv: mode === 'creative' ? {} : { rifle1: 1, pick1: 1, nuggets: 3 }, sel: 0, hp: 20, food: 20, time: 8, day: 1, kills: 0, step: 0, told: -1, base: 0, shards: 0, shard: null, guarded: false, altar: null, hero: false, side: null, jobs: 0, stats: {}, armor: false, home: null, pos: null, yaw: 0.6, bossDay: [], pets: {}, clock: 0, met: [], fans: [], nest: [], city: null,
-    hot: mode === 'creative' ? ['rifle3', 'pick2', 'planks', 'brick', 'glass', 'red', 'fridge', 'lamp', 'tnt'] : ['rifle1', 'pick1', 'nuggets', null, null, null, null, null, null], ...old, edits: new Map() };
+  G = { seed: Math.floor(random() * 2 ** 31), mode, inv: mode === 'creative' ? {} : { rifle1: 1, pick1: 1, nuggets: 3, sword1: 1 }, sel: 0, hp: 20, food: 20, time: 8, day: 1, kills: 0, step: 0, told: -1, base: 0, shards: 0, shard: null, guarded: false, altar: null, hero: false, side: null, jobs: 0, swords: true, stats: {}, armor: false, home: null, pos: null, yaw: 0.6, bossDay: [], pets: {}, clock: 0, met: [], fans: [], nest: [], city: null,
+    hot: mode === 'creative' ? ['rifle3', 'pick2', 'planks', 'brick', 'glass', 'red', 'fridge', 'lamp', 'tnt'] : ['rifle1', 'pick1', 'nuggets', 'sword1', null, null, null, null, null], ...old, edits: new Map() };
   generate(G.seed);
   if (old) {
     for (let i = 0; i < old.edits.length; i += 2) { vox[old.edits[i]] = old.edits[i + 1]; G.edits.set(old.edits[i], old.edits[i + 1]); if (old.edits[i + 1] === B.LAMP) lamps.add(old.edits[i]); }
     for (let z = 0; z < SZ; z++) for (let x = 0; x < SX; x++) findTop(x, z);
     for (const f of old.furn) addFurniture(...f);
   }
+  if (old && !old.swords && !creative() && !G.inv.sword1) give('sword1', 1, true);      // в старый мир меч приходит подарком
   delete G.furn;
   for (const c of chunks) buildChunk(c);
   dirty.clear();
@@ -3194,7 +3264,7 @@ function drawBag() {
     const head = document.createElement('h3');
     head.textContent = title;
     return [head, ...rows.map(([key, n, needs]) => {
-      const el = document.createElement('button'), done = (key === 'armor' && G.armor) || (['pick2', 'rifle2', 'rifle3', 'phone'].includes(key) && count(key) > 0);
+      const el = document.createElement('button'), done = (key === 'armor' && G.armor) || (['pick2', 'rifle2', 'rifle3', 'phone', 'sword1', 'sword2', 'sword3'].includes(key) && count(key) > 0);
       const can = !done && Object.entries(needs).every(([k, c]) => count(k) >= c);
       el.className = can ? 'recipe can' : 'recipe';
       el.innerHTML = `<img src="${ICON[key]}"><span><strong>${ITEM[key].name}${n > 1 ? ` ×${n}` : ''}</strong><em>${done ? 'Уже есть' : Object.entries(needs).map(([k, c]) => `<span class="${count(k) >= c ? 'ok' : 'no'}"><img src="${ICON[k]}">${ITEM[k].name} ${Math.min(count(k), c)}/${c}</span>`).join('')}</em></span>${can ? '<b>Сделать</b>' : ''}`;
@@ -3561,6 +3631,9 @@ function build() {
   makePets();
   makeBots();
   buildStory();
+  slashMesh = new THREE.Mesh(geo('slash', () => { const s = new THREE.Shape(), a = 0.95; s.absarc(0, 0, 2.5, Math.PI / 2 - a, Math.PI / 2 + a, false); s.absarc(0, 0.62, 1.72, Math.PI / 2 + a * 1.02, Math.PI / 2 - a * 1.02, true); const g = new THREE.ShapeGeometry(s, 20); g.rotateX(-Math.PI / 2); return g; }), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  slashMesh.visible = false;
+  scene.add(slashMesh);
   {                                                                  // портреты: голова и плечи
     const bust = f => { for (const k of ['legL', 'legR']) f.root.remove(f[k]); return f.root; };
     const kingBody = buildMob('boss');
@@ -3669,6 +3742,7 @@ function update(dt) {
 
   const attack = mouse.left || isHeld('attack'), gun = ITEM[held()]?.gun;
   if (gun) { mining = 0; if (attack && fireT <= 0) shoot(gun); }
+  else if (attack && ITEM[held()]?.sword) { mining = 0; if (hitT <= 0) slash(ITEM[held()].sword, mob); }
   else if (attack && mob) { mining = 0; if (hitT <= 0) { hitT = 0.32; swing = 1; hurtMob(mob, 7); mob.vel.addScaledVector(aim.dir, 5 / mob.size); noise(0.08, 0.2, 1300); } }
   else if (attack && target) {
     const key = `${target.x},${target.y},${target.z}`;
@@ -3810,11 +3884,12 @@ function showHeld() {
     const item = ITEM[key], m = modelOf(key).clone();
     if (item.block !== undefined) m.scale.setScalar(CROSS[item.block] ? 0.5 : 0.32);
     else if (item.furn) { m.scale.setScalar(item.small ? 0.7 : item.extra ? 0.24 : 0.36); m.position.y = -0.16; }
-    else if (!item.gun && !item.pick) m.scale.setScalar(0.85);
-    if (hand === fpHold && !item.gun && !item.pick) m.scale.multiplyScalar(0.5);
+    else if (!item.gun && !item.pick && !item.sword) m.scale.setScalar(0.85);
+    if (hand === fpHold && !item.gun && !item.pick && !item.sword) m.scale.multiplyScalar(0.5);
     if (item.pick) m.rotation.x = -0.35;
+    if (item.sword) { m.rotation.set(hand === fpHold ? -0.5 : 0.25, hand === fpHold ? 0 : 1.2, 0); m.scale.setScalar(hand === fpHold ? 0.62 : 1.25); }
     const holder = group(m);
-    if (hand === fpHold) { if (!item.gun && !item.pick) holder.position.y = 0.06; } else { holder.rotation.x = -Math.PI / 2; holder.position.set(0, item.gun ? -0.02 : -0.08, item.gun ? -0.05 : 0); }
+    if (hand === fpHold) { if (!item.gun && !item.pick && !item.sword) holder.position.y = 0.06; } else { holder.rotation.x = -Math.PI / 2; holder.position.set(0, item.gun ? -0.02 : -0.08, item.gun ? -0.05 : 0); }
     hand.add(holder);
   }
 }
@@ -3830,7 +3905,12 @@ function drawPlayer(dt) {
   f.legR.rotation.x = player.ground || state !== 'playing' ? -sw : -0.5;
   f.torso.scale.y = 1 + Math.sin(now * 2.4) * 0.008;
   f.head.rotation.x = clamp(pitch * 0.7, -0.6, 0.6);
-  if (item?.gun) {
+  if (item?.sword) {                                                 // взмах сбоку, то слева, то справа
+    f.armR.rotation.set(0.95 + Math.sin(swing * Math.PI) * 0.65, 0, -slashDir * Math.sin(swing * 6.283) * 1.05);
+    f.armL.rotation.set(sw, 0, 0);
+    const blade = f.armR.hand.children[0]?.children[0];
+    if (blade) blade.rotation.x = 0.25 - Math.sin(swing * Math.PI) * 1.2;      // стоит вверх, а в ударе летит вперёд
+  } else if (item?.gun) {
     f.armR.rotation.set(Math.PI / 2 + pitch + recoil * 0.18, 0, 0);
     f.armL.rotation.set(Math.PI / 2 + pitch - 0.12, -0.75, 0);
     if (reloadT > 0) { f.armR.rotation.x -= 0.5; f.armL.rotation.x -= 0.4 + Math.sin(now * 14) * 0.25; }
@@ -3841,6 +3921,7 @@ function drawPlayer(dt) {
   if (posing()) f.armL.rotation.set(0, 0, -2.6 + Math.sin(now * 7) * 0.3);   // машет рукой
   fpHold.position.set(0.3, -0.27 + Math.sin(walk * 2.1) * 0.012, -0.58 + recoil * 0.07 + (reloadT > 0 ? 0.06 : 0));
   fpHold.rotation.set(-chop * 0.8 - (reloadT > 0 ? 0.5 : 0), 0.06, 0);
+  if (item?.sword) { const k = Math.sin(swing * 6.283) * slashDir; fpHold.position.x -= 0.1 + k * 0.32; fpHold.rotation.set(-Math.sin(swing * Math.PI) * 0.9, 0.06, k * 0.8 + 0.1); }
   if (look.zoom > 0.01) fpHold.position.x = lerp(0.3, 0.02, look.zoom);
 }
 
@@ -3948,6 +4029,7 @@ function draw(dt, alpha) {
   drawEggs();
   drawStory();
   drawEvents(dt);
+  drawSlash(dt);
   if (state === 'playing') rebuildLazily(dt);
 
   const running = state !== 'paused' && state !== 'bag' && state !== 'call' && state !== 'help' && state !== 'talk';
