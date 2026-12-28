@@ -26,15 +26,23 @@
   .btn:hover { filter: brightness(1.05); }
   .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #bdb59f; }
   .btn.main { background: var(--ok); color: #fff; box-shadow: 0 4px 0 #1f7238; }
-  #title { place-items: center start; padding-left: clamp(16px, 6vw, 110px); }
-  #title > div { max-width: 470px; text-align: left; }
-  #title .row { justify-content: flex-start; }
+  :is(#title, #skins) { place-items: center start; padding-left: clamp(16px, 6vw, 110px); }
+  :is(#title, #skins) > div { max-width: 470px; text-align: left; }
+  :is(#title, #skins) .row { justify-content: flex-start; }
+  #skins > div { max-width: 540px; }
+  #skin-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  #skin-list button { display: grid; justify-items: center; padding: 4px 2px 7px; border-radius: 12px; background: #e9e2d0; border: 3px solid transparent; font-size: 14px; line-height: 1.1; }
+  #skin-list button.on { border-color: var(--hot); background: #fff; }
+  #skin-list img { width: 100%; max-width: 104px; }
   #shirts { display: flex; gap: 8px; }
   #shirts button { width: 30px; height: 30px; border-radius: 8px; border: 3px solid transparent; }
   #shirts button.on { border-color: var(--ink); }
+  body:not(.pad) .pads, body.pad .keys { display: none; }
+  .pad-here { outline: 5px solid #3f7fe5; outline-offset: 2px; }
+  #pad-note { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 10px 20px; border-radius: 12px; background: rgba(20, 26, 44, .85); color: #ffe27a; font-size: 18px; pointer-events: none; z-index: 5; }
   #help table { margin: 12px auto; border-spacing: 16px 5px; font-size: 17px; text-align: left; }
 
-  body:is(:not([data-state]), [data-state=title]) :is(#hud, #quest, #bottom, #cross, #hint, #ring, #toasts, #boss, #chat) { display: none; }
+  body:is(:not([data-state]), [data-state=title], [data-state=skins]) :is(#hud, #quest, #bottom, #cross, #hint, #ring, #toasts, #boss, #chat) { display: none; }
   #hud, #quest, #bottom, #cross, #hint, #ring, #news, #toasts, #boss, #hurt, #fade { position: fixed; pointer-events: none; }
   #hud, #quest, #held, #ammo, #hint, #news, #boss { text-shadow: 0 2px 0 rgba(20, 26, 44, .7), 0 0 6px rgba(20, 26, 44, .5); }
   #hud { inset: 14px 20px auto 20px; display: flex; justify-content: space-between; font-size: 19px; }
@@ -133,7 +141,7 @@
 <div id="hud"><span id="clock"></span><span>Зомби: <span id="score">0</span> · рекорд <span id="best">—</span></span></div>
 <div id="quest"><div id="mission"></div><div id="shards"><i></i><i></i><i></i><i></i><i></i></div><div id="side"></div></div>
 <div id="way" class="way" hidden><i></i><b></b></div><div id="way-side" class="way" hidden><i></i><b></b></div>
-<div id="boss" hidden><span>Король зомби</span><div><div></div></div></div>
+<div id="boss" hidden><span id="boss-name">Король зомби</span><div><div></div></div></div>
 <div id="cross"></div><div id="ring"></div><div id="hint"></div>
 <div id="news"></div><div id="toasts"></div><div id="chat"></div>
 <div id="bottom">
@@ -150,18 +158,19 @@
     <button id="new-survival" class="btn main">Играть: выживание</button>
     <button id="new-creative" class="btn">Строить без зомби</button>
   </div>
-  <p>Цвет футболки</p>
-  <div id="shirts"></div>
-  <p class="dim"><span class="key">WASD</span> ходить · мышь — смотреть · <span class="key">E</span> сумка</p>
-  <p class="dim"><span class="key">H</span> — все кнопки</p>
+  <div class="row"><button id="open-skins" class="btn">Сменить скин</button></div>
+  <p class="dim pads">Стики — ходить и смотреть · <span class="key">✕</span> выбрать · <span class="key">Create</span> — все кнопки</p>
+  <p class="dim keys"><span class="key">WASD</span> ходить · мышь — смотреть · <span class="key">E</span> сумка</p>
+  <p class="dim keys"><span class="key">H</span> — все кнопки. Можно играть и на джойстике!</p>
 </div></div>
 
 <div id="paused" class="screen"><div>
   <h1>ПАУЗА</h1>
   <p>Мир сохранён</p>
   <p id="story-line" class="dim"></p>
-  <div class="row"><button id="resume" class="btn main">Играть дальше</button><button id="to-title" class="btn">В меню</button></div>
-  <p class="dim"><span class="key">Esc</span> — дальше · <span class="key">H</span> — все кнопки</p>
+  <div class="row"><button id="resume" class="btn main">Играть дальше</button><button id="pause-skins" class="btn">Сменить скин</button><button id="to-title" class="btn">В меню</button></div>
+  <p class="dim pads"><span class="key">Options</span> — дальше · <span class="key">Create</span> — все кнопки</p>
+  <p class="dim keys"><span class="key">Esc</span> — дальше · <span class="key">H</span> — все кнопки</p>
   <p class="leave dim"><span class="key">Q</span> — назад</p>
 </div></div>
 
@@ -194,14 +203,36 @@
   <button id="hang-up" class="btn">Положить трубку (Esc)</button>
 </div></div>
 
+<div id="skins" class="screen"><div>
+  <h1>СКИНЫ</h1>
+  <div id="skin-list"></div>
+  <p>Цвет одежды</p>
+  <div id="shirts"></div>
+  <div class="row"><button id="close-skins" class="btn main">Готово</button></div>
+  <p class="dim">Щёлкни по скину или выбери стрелками</p>
+</div></div>
+
 <div id="talk" class="screen"><div>
   <img id="talk-face" alt="">
-  <div><h2 id="talk-name"></h2><p id="talk-text"></p><p id="talk-more" class="dim"><span class="key">Пробел</span> или щелчок — дальше</p></div>
+  <div><h2 id="talk-name"></h2><p id="talk-text"></p><p id="talk-more" class="dim"><span class="keys"><span class="key">Пробел</span> или щелчок — дальше</span><span class="pads"><span class="key">✕</span> — дальше</span></p></div>
 </div></div>
+
+<div id="pad-note" hidden></div>
 
 <div id="help" class="screen"><div>
   <h1>КНОПКИ</h1>
-  <table>
+  <table class="pads">
+    <tr><td><span class="key">Левый стик</span></td><td>Ходить. Нажми на него, чтобы бежать</td></tr>
+    <tr><td><span class="key">Правый стик</span></td><td>Смотреть вокруг. Нажми: вид из глаз или со спины</td></tr>
+    <tr><td><span class="key">R2</span></td><td>Стрелять, ломать блоки</td></tr>
+    <tr><td><span class="key">L2</span> <span class="key">○</span></td><td>Поставить блок или яйцо, съесть, открыть, погладить, поздороваться. L2 с автоматом — прицел</td></tr>
+    <tr><td><span class="key">✕</span></td><td>Прыгать, плыть вверх, выбрать в меню</td></tr>
+    <tr><td><span class="key">L1</span> <span class="key">R1</span></td><td>Выбрать вещь</td></tr>
+    <tr><td><span class="key">△</span></td><td>Сумка и крафт</td></tr>
+    <tr><td><span class="key">□</span></td><td>Перезарядить автомат</td></tr>
+    <tr><td><span class="key">Options</span></td><td>Пауза. В меню <span class="key">○</span> — назад</td></tr>
+  </table>
+  <table class="keys">
     <tr><td><span class="key">W A S D</span></td><td>Ходить</td></tr>
     <tr><td>Мышь или <span class="key">стрелки</span></td><td>Смотреть вокруг</td></tr>
     <tr><td><span class="key">Пробел</span></td><td>Прыгать, плыть вверх</td></tr>
@@ -1198,6 +1229,7 @@ const KIND = {
 const pool = {};
 function buildMob(kind) {
   if (BEAST[kind]) return buildBeast(kind);
+  if (kind === 'rooster') return buildRooster();
   if (kind === 'chicken') {
     const legs = [-0.09, 0.09].map(x => { const l = group(mesh(box(0.05, 0.2, 0.05), '#ff9f2e', 0, -0.1, 0), mesh(box(0.1, 0.03, 0.13), '#ff9f2e', 0, -0.2, -0.03)); l.position.set(x, 0.21, 0); return l; });
     const body = group(mesh(rbox(0.36, 0.34, 0.46, 0.06), '#ffffff', 0, 0.36, 0), mesh(rbox(0.24, 0.34, 0.22, 0.05), '#ffffff', 0, 0.62, -0.2), mesh(box(0.12, 0.07, 0.12), '#ff9f2e', 0, 0.62, -0.36), mesh(box(0.06, 0.09, 0.08), '#e0382c', 0, 0.52, -0.33), mesh(box(0.05, 0.1, 0.16), '#e0382c', 0, 0.82, -0.2),
@@ -1240,6 +1272,7 @@ function hurtMob(m, dmg, byPlayer = true, head = false, reward = true) {
   noise(0.18, 0.18, 900);
   sound(300, 0.25, 'triangle', 90, 0.12);
   if (m.kind === 'chicken') return give('nuggets', 2);
+  if (m.kind === 'rooster') { stat('roosters'); return give('nuggets', 4); }
   if (m.kind === 'fish') return give('fish', 1);
   if (!m.animal) stat('beaten');
   if (m.kind === 'boss') stat('king');
@@ -1340,13 +1373,15 @@ function updateMob(m, dt) {
     return;
   }
   let angle = m.yaw, speed = k.speed;
+  const hunt = m.kind === 'rooster' && !(m.hurt > -2 && m.hurt < 0.1 && m.hp < k.hp) && !(m.scared > 0) ? steerRooster(m, dt, dist) : null;
+  if (state !== 'playing') return;
   if (m.animal) {
     m.turnT -= dt;
     if (m.turnT <= 0) { m.turnT = 1.5 + random() * 3; m.turn = random() < 0.4 ? null : random() * 6.28; }
     if (m.grow) m.grow = Math.min(1, m.grow + dt / 90);
     if (m.fan && dist > 4) { m.turn = Math.atan2(-dx, -dz); m.turnT = Math.max(m.turnT, 0.3); speed = Math.min(5.5, dist); }
     if ((m.scared -= dt) > 0 || (m.hurt > -2 && m.hurt < 0.1 && m.hp < k.hp)) { m.turn = Math.atan2(dx, dz); speed = Math.max(3.3, speed * 2); }
-    if (m.turn === null) speed = 0; else angle = m.turn;
+    if (hunt) [angle, speed] = hunt; else if (m.turn === null) speed = 0; else angle = m.turn;
     if ((m.groan -= dt) < 0) { m.groan = 9 + random() * 16; if (dist < 11) talkBeast(m, 0.05); }
     if (m.kind === 'chicken' && !m.fan && (m.layT = (m.layT ?? 15 + random() * 40) - dt) < 0) { m.layT = 40 + random() * 40; if (eggs.length < 18 && m.ground) dropEgg('egg', m.pos.x, m.pos.y, m.pos.z); }
   } else {
@@ -1434,8 +1469,9 @@ function buildBeast(kind) {
 }
 function talkBeast(m, loud = 0.12) {
   if (m.kind === 'sheep') { const f = m.grow < 0.9 ? 620 : 400; for (let i = 0; i < 6; i++) setTimeout(() => sound(f - i * 8, 0.09, 'sawtooth', f * 0.86 - i * 8, loud * 0.55), i * 75); return; }      // бе-е-е!
-  const v = BEAST[m.kind]?.voice ?? [700, 500, 0.1]; sound(v[0], v[2], 'triangle', v[1], loud); }
+  const v = BEAST[m.kind]?.voice ?? (m.kind === 'rooster' ? [820, 520, 0.2] : null) ?? [700, 500, 0.1]; sound(v[0], v[2], 'triangle', v[1], loud); }
 function useBeast(m) {
+  if (m.kind === 'rooster') return calmRooster(m);
   stat('petted');
   useT = 0.5;
   swing = 1;
@@ -2364,7 +2400,7 @@ function checkQuest() {
   m.done?.();
 }
 // Спокойно ли вокруг, чтобы начать разговор?
-const calm = () => player.ground && !mobs.some(m => !m.animal && !m.dead && Math.hypot(m.pos.x - player.pos.x, m.pos.z - player.pos.z) < 9);
+const calm = () => player.ground && !ufo && !mobs.some(m => !m.animal && !m.dead && Math.hypot(m.pos.x - player.pos.x, m.pos.z - player.pos.z) < 9);
 function updateStory(dt) {
   let m = mission();
   if (party > 0) celebrate(dt);
@@ -2546,7 +2582,7 @@ function updateSide(dt) {
 
 // ---------------------------------------------------------------- разговоры
 function openTalk(lines, then) {
-  talk = { lines, i: 0, then, since: performance.now(), blip: 0, shown: -1 };
+  talk = { lines: lines.map(([who, text]) => [who, padText(text)]), i: 0, then, since: performance.now(), blip: 0, shown: -1 };
   mouse.left = mouse.right = mouse.use = false;
   show('talk');
 }
@@ -2645,12 +2681,219 @@ function drawStory() {
 }
 const storyLine = () => creative() ? 'Режим строителя' : `${mission() ? `Глава ${mission().ch + 1} из 5. ${CHAPTERS[mission().ch]}` : 'Сюжет пройден!'} · Осколки: ${G.shards} из 5 · Миссии: ${G.jobs}`;
 
+// ---------------------------------------------------------------- события: инопланетяне и дикие петухи
+let ufo = null, ufoBody, ufoT = 100, roosterT = 55, shells = [], harm = 'Зомби тебя поймали';
+const UFO_HP = 220, SHELL_TIME = 1.6;
+const storyFight = () => { const m = mission(); return !!m && G.told === G.step && (m.key === 'beaten' || m.key === 'king'); };
+function resetEvents() {
+  if (ufo) scene.remove(ufoBody);
+  for (const s of shells) scene.remove(s.mesh, s.ring);
+  ufo = null;
+  shells = [];
+  ufoT = 100;                                                        // первый налёт — минуты через полторы, потом раз в несколько минут
+  roosterT = 55;
+}
+function updateEvents(dt) {
+  if (creative()) return;
+  if (!storyFight()) {
+    if (!ufo && (ufoT -= dt) < 0) ufoComes();
+    if (!ufo && (roosterT -= dt) < 0) roostersCome();
+  }
+  if (ufo) updateUfo(dt);
+  updateShells(dt);
+}
+
+// ---- летающая тарелка
+function buildUfo() {
+  const metal = '#aab6c8', glow = ['#ff5f8f', '#ffd23e', '#5ff2ff', '#a6e35f'].map(color => new THREE.MeshBasicMaterial({ color }));
+  const hull = mesh(geo('ufoHull', () => new THREE.LatheGeometry([[0, -0.55], [0.9, -0.5], [1.5, -0.3], [2.6, 0], [2.65, 0.08], [1.5, 0.42], [1.1, 0.5], [0, 0.5]].map(([x, y]) => new THREE.Vector2(x, y)), 32)), metal);
+  const lights = group(...Array.from({ length: 12 }, (_, i) => mesh(ball(0.16), glow[i % 4], Math.cos(i * 0.5236) * 2.45, 0, Math.sin(i * 0.5236) * 2.45)));
+  const alien = (x, z, s) => { const a = group(mesh(ball(0.3, 16), '#7be04f', 0, 0.42, 0), mesh(ball(0.2), '#8a4fe0', 0, 0.02, 0), ...[-1, 1].flatMap(k => [mesh(geo('alienEye', () => { const g = new THREE.SphereGeometry(0.11, 10, 8); g.scale(0.8, 1.25, 0.5); return g; }), '#14161f', k * 0.12, 0.44, -0.25, 0, 0, k * 0.35), mesh(tube(0.014, 0.014, 0.24, 6), '#7be04f', k * 0.12, 0.78, 0, 0, 0, -k * 0.3), mesh(ball(0.05), glow[1], k * 0.155, 0.9, 0)])); a.position.set(x, 0.55, z); a.scale.setScalar(s); return a; };
+  const dome = mesh(geo('ufoDome', () => new THREE.SphereGeometry(1.15, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2)), new THREE.MeshLambertMaterial({ color: '#bff4ff', transparent: true, opacity: 0.32, depthWrite: false }), 0, 0.42, 0);
+  dome.castShadow = false;
+  const body = group(hull, lights, alien(0, -0.35, 1), alien(-0.5, 0.25, 0.8), alien(0.5, 0.25, 0.8), dome, mesh(tube(0.75, 0.5, 0.25, 20), '#5b6577', 0, -0.62, 0), mesh(ball(0.35), glow[2], 0, -0.7, 0));
+  body.userData.lights = lights;
+  return body;
+}
+function ufoComes() {
+  ufoBody ??= buildUfo();
+  const a = random() * 6.28;
+  ufo = { a, pos: new V3(player.pos.x + Math.cos(a) * 60, player.pos.y + 26, player.pos.z + Math.sin(a) * 60), vel: new V3(), t: 0, hp: UFO_HP, fire: 4, hum: 0, hurt: 0, shot: 0 };
+  scene.add(ufoBody);
+  ufoBody.position.copy(ufo.pos);
+  toast('ИНОПЛАНЕТЯНЕ!', null, true);
+  [900, 700, 900, 700].forEach((f, i) => setTimeout(() => sound(f, 0.22, 'sine', f * 1.3, 0.1), i * 220));
+  const b = pickOne(bots);
+  if (b.here) chat(b.name, pickOne(['ААА! Летающая тарелка!', 'Инопланетяне! Все прячьтесь!', 'Сбейте эту тарелку!']));
+}
+function updateUfo(dt) {
+  const u = ufo, away = u.t > 30;
+  u.t += dt;
+  u.hurt -= dt;
+  u.a += dt * 0.4;
+  const d = away ? 90 : 12, x = player.pos.x + Math.cos(u.a) * d, z = player.pos.z + Math.sin(u.a) * d;
+  let high = player.pos.y + 8;
+  for (const [i, j] of [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]]) { const X = Math.floor(u.pos.x + i), Z = Math.floor(u.pos.z + j); if (X >= 0 && Z >= 0 && X < SX && Z < SZ) high = Math.max(high, top[Z * SX + X] + 4); }
+  if (away) high += 24;
+  u.vel.set(x - u.pos.x, high - u.pos.y, z - u.pos.z).multiplyScalar(1.1).clampLength(0, 20);
+  u.pos.addScaledVector(u.vel, dt);
+  if ((u.hum -= dt) < 0) { u.hum = 0.45; sound(170 + Math.sin(u.t * 3) * 40, 0.45, 'sine', 240, 0.035); }
+  if (away) { if (u.t > 36) { ufo = null; ufoT = 170 + random() * 90; scene.remove(ufoBody); toast('Инопланетяне улетели', null, true); } return; }
+  if ((u.fire -= dt) > 0) return;
+  u.fire = 1.5 + random() * 0.9;
+  const near = u.shot++ % 4 === 3 ? 0 : 3 + random() * 6, a = random() * 6.28;       // чаще мимо, каждый четвёртый — прямо в героя
+  const X = clamp(Math.floor(player.pos.x + Math.cos(a) * near), 1, SX - 2), Z = clamp(Math.floor(player.pos.z + Math.sin(a) * near), 1, SZ - 2);
+  dropShell(X + 0.5, Math.max(surface(X, Z), top[Z * SX + X] + 1), Z + 0.5);
+}
+function dropShell(x, y, z) {
+  const m = blockModel(B.TNT), ring = new THREE.Mesh(geo('ufoRing', () => { const g = new THREE.RingGeometry(0.78, 1, 28); g.rotateX(-Math.PI / 2); return g; }), new THREE.MeshBasicMaterial({ color: '#ff3d4d', transparent: true, depthWrite: false }));
+  ring.position.set(x, y + 0.06, z);
+  m.scale.setScalar(0.7);
+  scene.add(m, ring);
+  shells.push({ mesh: m, ring, from: ufo.pos.clone(), to: new V3(x, y, z), t: 0 });
+  sound(1300, 0.35, 'square', 300, 0.05);
+}
+function updateShells(dt) {
+  for (const s of shells) {
+    s.t += dt;
+    const k = Math.min(1, s.t / SHELL_TIME);
+    s.mesh.position.lerpVectors(s.from, s.to, k);
+    s.mesh.position.y = lerp(s.from.y - 1, s.to.y + 0.3, k * k);
+    s.mesh.rotation.set(s.t * 6, s.t * 4, 0);
+    s.ring.scale.setScalar(2.9 - k * 0.9);
+    s.ring.material.opacity = 0.35 + Math.sin(s.t * 22) * 0.25 + k * 0.3;
+    if (k < 1) continue;
+    s.done = true;
+    scene.remove(s.mesh, s.ring);
+    s.ring.material.dispose();
+    boomAt(s.to.x, s.to.y + 0.3, s.to.z);
+    if (state !== 'playing') return;
+  }
+  if (shells.some(s => s.done)) shells = shells.filter(s => !s.done);
+}
+// Взрыв без разрушений: толкает и пугает, но дома и земля остаются целыми.
+function boomAt(x, y, z) {
+  burst(x, y, z, '#ffb13d', 30, 8, 0.28);
+  burst(x, y, z, '#6a6a70', 16, 5, 0.28);
+  noise(0.7, 0.36, 500);
+  sound(120, 0.6, 'sawtooth', 30, 0.14);
+  for (const m of mobs) {
+    const dx = m.pos.x - x, dz = m.pos.z - z, d = Math.hypot(dx, m.pos.y - y, dz);
+    if (d > 4 || m.kind === 'fish') continue;
+    if (m.animal) { m.scared = 3; m.turnT = 0; } else hurtMob(m, 16, false, false, false);
+    m.vel.set(dx / (d || 1) * 7, 7, dz / (d || 1) * 7);
+  }
+  const dx = player.pos.x - x, dz = player.pos.z - z, d = Math.hypot(dx, player.pos.y + 0.5 - y, dz);
+  shake = Math.max(shake, 0.5 * (1 - d / 14));
+  if (d < 14) rumble(1 - d / 14, 0.4, 260);
+  if (d > 3.1 || (y > player.pos.y + 1.5 && !inSun(player.pos.x, player.pos.y + 1.8, player.pos.z))) return;      // под крышей не достанет
+  harm = 'Инопланетяне тебя подбили';
+  hurtPlayer(d < 1.5 ? 3 : 2, dx / (d || 1), dz / (d || 1));
+  harm = 'Зомби тебя поймали';
+  player.vel.y = Math.max(player.vel.y, 9);
+}
+const _u = new V3();
+function rayUfo(from, dir) {                                         // тарелка — приплюснутый шар
+  if (!ufo) return Infinity;
+  _u.copy(ufo.pos).sub(from);
+  const t = _u.dot(dir), miss = _u.addScaledVector(dir, -t);
+  return t > 0 && Math.hypot(miss.x, miss.y * 1.9, miss.z) < 2.9 ? t : Infinity;
+}
+function hurtUfo(dmg) {
+  ufo.hp -= dmg;
+  ufo.hurt = 0.1;
+  markT = 0.12;
+  sound(1500, 0.06, 'triangle', 900, 0.07);
+  if (ufo.hp > 0) return;
+  const { x, y, z } = ufo.pos;
+  for (const c of ['#ffb13d', '#ff5f8f', '#5ff2ff', '#6a6a70']) burst(x, y, z, c, 30, 9, 0.32);
+  noise(1, 0.5, 600);
+  sound(500, 1.1, 'sawtooth', 40, 0.18);
+  shake = 0.5;
+  scene.remove(ufoBody);
+  ufo = null;
+  ufoT = 170 + random() * 90;
+  stat('ufo');
+  toast('Тарелка сбита!', null, true);
+  give('gold', 4);
+  give('eggGold', 1);
+  give(pickOne(FOODS), 2);
+}
+
+// ---- дикие петухи: подбегают сзади и клюют
+KIND.rooster = { hp: 14, speed: 1.2, size: 1.15 };
+function buildRooster() {
+  const legs = [-0.1, 0.1].map(x => { const l = group(mesh(box(0.05, 0.26, 0.05), '#f2a02e', 0, -0.13, 0), mesh(box(0.12, 0.03, 0.16), '#f2a02e', 0, -0.26, -0.03)); l.position.set(x, 0.27, 0); return l; });
+  const body = group(mesh(rbox(0.38, 0.38, 0.52, 0.08), '#b5441f', 0, 0.45, 0), mesh(rbox(0.3, 0.34, 0.28, 0.07), '#f0a63a', 0, 0.7, -0.2), mesh(rbox(0.24, 0.26, 0.24, 0.06), '#d9702a', 0, 0.93, -0.24),
+    mesh(geo('beak', () => { const g = new THREE.ConeGeometry(0.06, 0.18, 8); g.rotateX(-Math.PI / 2); return g; }), '#ffcf3a', 0, 0.92, -0.44), ...[[0.1, -0.32, 0.12], [0.14, -0.24, 0.15], [0.11, -0.15, 0.12]].map(([h, z, y]) => mesh(rbox(0.05, h + 0.06, 0.1, 0.02), '#e0202c', 0, 0.98 + y, z)), mesh(rbox(0.05, 0.13, 0.06, 0.02), '#e0202c', 0, 0.79, -0.37),
+    ...[-1, 1].flatMap(s => [mesh(ball(0.045), '#ffffff', s * 0.115, 0.96, -0.3), mesh(ball(0.026), '#14161f', s * 0.135, 0.96, -0.33), mesh(rbox(0.03, 0.03, 0.12, 0.01), '#5a1f10', s * 0.125, 1.015, -0.31, -0.5), mesh(rbox(0.06, 0.24, 0.36, 0.03), '#7a2c14', s * 0.21, 0.47, 0.03)]),
+    ...[['#1f6b4a', -0.08, 0.5], ['#2a8f8a', 0.08, 0.65], ['#1d3f8f', -0.03, 0.85], ['#1f6b4a', 0.04, 1.05]].map(([c, x, a], i) => mesh(rbox(0.07, 0.5 - i * 0.03, 0.09, 0.03), c, x, 0.74 + Math.cos(a) * 0.1, 0.3 + Math.sin(a) * 0.12, a)));
+  return { root: group(body, ...legs), legs, peck: body };
+}
+const crow = (loud = 0.1) => [[620, 0.12, 820], [820, 0.12, 860], [700, 0.12, 900], [980, 0.5, 520]].forEach(([f, l, to], i) => setTimeout(() => sound(f, l, 'sawtooth', to, loud), i * 135));
+function roostersCome() {
+  roosterT = 110 + random() * 80;
+  let n = 0;
+  for (let i = 0; i < 3; i++) { const s = spotNear(13, 20); if (s) { const m = addMob('rooster', ...s); m.tall = 1.15; m.pecks = 0; m.peckT = 0; n++; } }
+  if (!n) { roosterT = 15; return; }
+  toast('Дикие петухи! Береги попу!', null, true);
+  crow();
+}
+// Возвращает, куда и как быстро бежать.
+function steerRooster(m, dt, dist) {
+  m.peckT = Math.max(0, m.peckT - dt);
+  if (m.pecks >= 2 || m.age > 40 || m.calm) {                        // наклевался — домой
+    if (dist > 24 || m.age > 70) m.gone = true;
+    return [Math.atan2(player.pos.x - m.pos.x, player.pos.z - m.pos.z), 4.5];
+  }
+  const back = 0.55, gx = player.pos.x + Math.sin(look.yaw) * back - m.pos.x, gz = player.pos.z + Math.cos(look.yaw) * back - m.pos.z, goal = Math.hypot(gx, gz);
+  const behind = (m.pos.x - player.pos.x) * Math.sin(look.yaw) + (m.pos.z - player.pos.z) * Math.cos(look.yaw);
+  if (dist < 1.25 && behind > 0.15 && Math.abs(m.pos.y - player.pos.y) < 1.1 && m.peckT <= 0) {
+    m.peckT = 2.2;
+    m.pecks++;
+    const { x, y, z } = player.pos;
+    burst(x + Math.sin(look.yaw) * 0.3, y + 0.75, z + Math.cos(look.yaw) * 0.3, '#ffffff', 8, 2.5, 0.09);
+    hurtPlayer(G.hp > 5 ? 1 : 0, -Math.sin(look.yaw), -Math.cos(look.yaw));      // больно, но не насмерть
+    if (state !== 'playing') return [m.yaw, 0];
+    player.vel.y = Math.max(player.vel.y, 6);
+    sound(900, 0.12, 'square', 500, 0.08);
+    if (m.pecks === 1) toast(pickOne(['Ай! Клюнул за попу!', 'Ой-ой, моя попа!', 'Петух попал в попу!']), null, true); else crow(0.07);
+  }
+  if (goal < 0.3) return [Math.atan2(m.pos.x - player.pos.x, m.pos.z - player.pos.z), 0.01];
+  // Обегает героя по кругу, чтобы зайти со спины.
+  if (behind < 0 && dist < 2.2) { const side = (m.pos.x - player.pos.x) * Math.cos(look.yaw) - (m.pos.z - player.pos.z) * Math.sin(look.yaw) > 0 ? 1 : -1, tx = player.pos.x + Math.cos(look.yaw) * side * 1.8 + Math.sin(look.yaw) * 0.6 - m.pos.x, tz = player.pos.z - Math.sin(look.yaw) * side * 1.8 + Math.cos(look.yaw) * 0.6 - m.pos.z; return [Math.atan2(-tx, -tz), 5.8]; }
+  return [Math.atan2(-gx, -gz), m.peckT > 1.2 ? 1 : clamp(goal * 4, 1.5, 5.8)];
+}
+function calmRooster(m) {
+  useT = 0.5;
+  swing = 1;
+  if (m.calm) return;
+  if (!count('wheat')) { crow(0.07); toast('Петух злится! Угости его пшеницей', 'wheat'); return; }
+  take('wheat', 1);
+  m.calm = true;
+  stat('petted');
+  hearts({ pos: m.pos, tall: 1.3 }, 12);
+  crow(0.07);
+  toast('Петух подобрел и убежал домой', null, true);
+  give('eggColor', 1);
+}
+function drawEvents(dt) {
+  if (!ufo) return;
+  const now = performance.now() / 1000, u = ufo;
+  ufoBody.position.copy(u.pos);
+  ufoBody.position.y += Math.sin(now * 2) * 0.25;
+  ufoBody.rotation.order = 'YXZ';
+  ufoBody.rotation.set(-0.42 + Math.sin(now * 1.3) * 0.08, Math.atan2(-(player.pos.x - u.pos.x), -(player.pos.z - u.pos.z)), Math.cos(now * 1.7) * 0.08 + (u.hurt > 0 ? 0.12 : 0));
+  ufoBody.userData.lights.rotation.y = now * 1.4;
+}
+
 // ---------------------------------------------------------------- игрок: урон, еда, выстрелы, блоки
 function hurtPlayer(dmg, px, pz) {
   if (creative() || safeT > 0 || state !== 'playing') return;
   G.hp -= G.armor ? dmg * 0.5 : dmg;
   calmT = 0;
   hurtFlash = 1;
+  rumble(0.8, 0.6, 220);
   shake = Math.max(shake, 0.25);
   player.vel.x += px * 6; player.vel.z += pz * 6; player.vel.y = Math.max(player.vel.y, 3.5);
   noise(0.15, 0.25, 700);
@@ -2659,7 +2902,7 @@ function hurtPlayer(dmg, px, pz) {
   G.hp = 0;
   updateBars();
   document.exitPointerLock?.();
-  endRound(false, { title: 'ОЙ!', detail: `Зомби тебя поймали. Все вещи остались у тебя! Побеждено зомби: ${G.kills}` });
+  endRound(false, { title: 'ОЙ!', detail: `${harm}. Все вещи остались у тебя! Побеждено зомби: ${G.kills}` });
 }
 function eat(key, plate) {
   const item = ITEM[key];
@@ -2698,6 +2941,8 @@ function shoot(gun) {
   const wall = raycast(_from, _dir, 70, isWall);
   let near = wall ? wall.t : 70, hit = null;
   for (const m of mobs) { if (m.dead) continue; const t = rayMob(_from, _dir, m, m.kind === 'boss' ? 0.1 : 0.22); if (t !== null && t < near) { near = t; hit = m; } }
+  const saucer = rayUfo(_from, _dir) < near;
+  if (saucer) near = rayUfo(_from, _dir);
   _to.copy(_from).addScaledVector(_dir, near);
   const holder = look.first ? fpHold : figure.armR.hand, muzzle = holder.getObjectByName('muzzle');
   if (muzzle) muzzle.getWorldPosition(_muzzle); else _muzzle.copy(_from);
@@ -2706,7 +2951,8 @@ function shoot(gun) {
   flash.userData.life = 0.05;
   noise(0.09, 0.16, 2600);
   sound(key === 'rifle3' ? 240 : 340, 0.08, 'square', 90, 0.06);
-  if (hit) { const head = !hit.animal && _to.y > hit.pos.y + 1.36 * hit.size; hurtMob(hit, gun.dmg * (head ? 2 : 1), true, head); hit.vel.addScaledVector(_dir, 1.6 / hit.size); }
+  if (saucer) { burst(_to.x, _to.y, _to.z, '#5ff2ff', 3, 2, 0.1); hurtUfo(gun.dmg); }
+  else if (hit) { const head = !hit.animal && _to.y > hit.pos.y + 1.36 * hit.size; hurtMob(hit, gun.dmg * (head ? 2 : 1), true, head); hit.vel.addScaledVector(_dir, 1.6 / hit.size); }
   else if (wall) { if (wall.id === B.TNT) lightBomb(wall.x, wall.y, wall.z, 0.4); else burst(_to.x, _to.y, _to.z, BLOCK[wall.id].color, 3, 1.5, 0.07); }
   if (ammo[key] <= 0) reload();
 }
@@ -2812,6 +3058,7 @@ function openWorld({ mode, fresh }) {
   for (const b of bombs) scene.remove(b.mesh);
   for (const p of parcels) scene.remove(p.mesh);
   for (const e of [...eggs, ...hatching]) scene.remove(e.mesh);
+  resetEvents();
   mobs = []; bombs = []; parcels = []; eggs = []; hatching = [];
   lotOps.clear();
   fullUntil = 0;
@@ -2858,7 +3105,7 @@ let hudDirty = true, bagDirty = false, lastHeld = '', nameT = 0;
 function toast(text, icon, big = false) {
   const el = document.createElement('div');
   if (icon) { const i = document.createElement('img'); i.src = ICON[icon]; el.append(i); }
-  el.append(text);
+  el.append(padText(text));
   if (big) el.className = 'big';
   const list = $(big ? 'news' : 'toasts');
   list.append(el);
@@ -2879,7 +3126,7 @@ function updateHotbar() {
     return el;
   }));
 }
-function setText(id, text) { const el = $(id); if (el.textContent !== text) el.textContent = text; }
+function setText(id, text) { text = padText(text); const el = $(id); if (el.textContent !== text) el.textContent = text; }
 function updateHud(dt) {
   if (hudDirty) updateHotbar();
   updateBars();
@@ -2893,6 +3140,7 @@ function updateHud(dt) {
   let hint = '';
   if (petAim) { const k = PET[petAim.kind]; hint = G.pets[petAim.kind] ? `${k.name} тебя любит! Правая кнопка — погладить` : count(k.likes) ? `Правая кнопка — угостить. ${k.name} любит: ${ITEM[k.likes].name}` : `${k.name} хочет дружить! Найди угощение: ${ITEM[k.likes].name}`; }
   else if (botAim) hint = offers(botAim) ? `Правая кнопка — у ${botAim.name} есть миссия!` : `Правая кнопка — поздороваться с ${botAim.name}`;
+  else if (beastAim?.kind === 'rooster') hint = beastAim.calm ? 'Этот петух теперь добрый' : count('wheat') ? 'Правая кнопка — угостить петуха пшеницей' : 'Дикий петух! Он любит пшеницу';
   else if (beastAim) hint = `${beastAim.grow < 1 ? 'Малыш: ' : ''}${BEAST[beastAim.kind]?.name ?? 'Курочка'}. Правая кнопка — погладить`;
   else if (target?.id === B.FURN) { const f = furn.get(at(target.x, target.y, target.z)); hint = f && HINT[f.key]?.(f) || ''; }
   else if (target?.id === B.CRATE) hint = 'Подарок! Разбей киркой';
@@ -2900,10 +3148,12 @@ function updateHud(dt) {
   else if (target && item?.food && G.food < 14) hint = `Правая кнопка — ${item.drink ? 'выпить' : 'съесть'}`;
   if (!hint && item?.egg) hint = 'Правая кнопка — поставить яйцо. Кто-то вылупится!';
   if (!hint && item?.phone) hint = 'Правая кнопка — позвонить Мамкинсу';
-  if (state === 'playing' && !document.pointerLockElement && !hint && !triedLock) hint = 'Кликни мышкой, чтобы смотреть вокруг';
+  if (state === 'playing' && !document.pointerLockElement && !hint && !triedLock && !pad.on) hint = 'Кликни мышкой, чтобы смотреть вокруг';
   setText('hint', hint);
   const boss = mobs.find(m => m.kind === 'boss' && !m.dead);
-  $('boss').hidden = !boss;
+  $('boss').hidden = !boss && !ufo;
+  if (boss || ufo) setText('boss-name', boss ? 'Король зомби' : 'Летающая тарелка');
+  if (!boss && ufo) $('boss').lastElementChild.firstElementChild.style.width = `${Math.max(0, ufo.hp / UFO_HP * 100)}%`;
   if (boss) $('boss').lastElementChild.firstElementChild.style.width = `${Math.max(0, boss.hp / KIND.boss.hp * 100)}%`;
   $('cross').classList.toggle('hit', markT > 0);
   $('ring').style.setProperty('--p', mining > 0 && target ? clamp(mining, 0, 1) : 0);
@@ -2956,6 +3206,142 @@ function drawBag() {
   updateHotbar();
 }
 
+// ---------------------------------------------------------------- джойстик (PlayStation 5 и любой похожий)
+// В игре кнопки джойстика нажимают те же клавиши, а в меню крестовина или левый стик ходят по кнопкам на экране.
+const PAD = { x: 0, o: 1, square: 2, triangle: 3, l1: 4, r1: 5, l2: 6, r2: 7, create: 8, options: 9, l3: 10, r3: 11, up: 12, down: 13, left: 14, right: 15, touch: 17 };
+const PAD_KEYS = { x: 'Space', o: 'f', square: 'r', triangle: 'e', l3: 'ShiftLeft', r3: 'v', up: 'v', create: 'h', touch: 'h' };
+const pad = { on: false, seen: false, x: 0, y: 0, down: {}, el: null, moved: false, where: '', repeat: 0, dir: '', run: false, device: null };
+const dead = v => Math.abs(v) < 0.16 ? 0 : (v - Math.sign(v) * 0.16) / 0.84;
+function readPad() {
+  const g = [...navigator.getGamepads?.() ?? []].find(p => p?.connected && p.buttons.length >= 10);
+  if (!g) return null;
+  const b = i => (g.buttons[i]?.value ?? 0) > 0.35 || !!g.buttons[i]?.pressed, down = {}, a = g.axes;
+  let sticks = [a[0], a[1], a[2], a[3]];
+  for (const [name, i] of Object.entries(PAD)) down[name] = b(i);
+  if (g.mapping !== 'standard' && /054c|dualsense|wireless controller/i.test(g.id)) {       // Firefox отдаёт кнопки Sony в другом порядке
+    Object.assign(down, { square: b(0), x: b(1), o: b(2), triangle: b(3), touch: b(13), up: false, down: false, left: false, right: false });
+    sticks = [a[0], a[1], a[2], a[5] ?? a[3]];
+    const hat = Math.round(((a[9] ?? 9) + 1) * 3.5);                 // крестовина одним числом: 0 — вверх, дальше по часовой
+    if (hat >= 0 && hat < 8) { down.up = hat === 7 || hat <= 1; down.right = hat >= 1 && hat <= 3; down.down = hat >= 3 && hat <= 5; down.left = hat >= 5; }
+  }
+  return { g, down, sticks: sticks.map(v => dead(v ?? 0)) };
+}
+function rumble(strong, weak, ms) { if (pad.on) try { pad.device?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak })?.catch?.(() => {}); } catch {} }
+function padMode(on) {
+  if (pad.on === on) return;
+  pad.on = on;
+  document.body.classList.toggle('pad', on);
+  if (!on) focusPad(null);
+}
+function focusPad(el) {
+  if (pad.el === el) return;
+  pad.el?.classList.remove('pad-here');
+  pad.el = el;
+  el?.classList.add('pad-here');
+  el?.scrollIntoView({ block: 'nearest' });
+}
+const padButtons = () => [...document.querySelectorAll('.screen.show button')].filter(el => el.offsetParent && getComputedStyle(el).visibility !== 'hidden');
+function padHome(list) { return list.find(el => state === 'skins' && el.dataset.skin === skinNow()) ?? list.find(el => (state === 'call' && el.dataset.ask) || (state === 'bag' && el.classList.contains('slot'))) ?? list.find(el => el.classList.contains('main')) ?? list[0] ?? null; }
+function padMove(dir) {
+  const list = padButtons(), from = pad.el?.isConnected ? pad.el.getBoundingClientRect() : pad.rect, side = dir === 'left' || dir === 'right', sign = dir === 'left' || dir === 'up' ? -1 : 1;
+  if (!from) return focusPad(padHome(list));
+  let best = null, low = Infinity;
+  for (const el of list) {
+    if (el === pad.el) continue;
+    const r = el.getBoundingClientRect(), along = sign * (side ? r.x + r.width / 2 - from.x - from.width / 2 : r.y + r.height / 2 - from.y - from.height / 2);
+    const across = side ? Math.max(0, r.top - from.bottom, from.top - r.bottom) : Math.max(0, r.left - from.right, from.left - r.right), off = side ? Math.abs(r.y - from.y) : Math.abs(r.x + r.width / 2 - from.x - from.width / 2);
+    const score = along + across * 4 + off * 0.3;
+    if (along > 6 && score < low) { low = score; best = el; }
+  }
+  if (best) { pad.moved = true; focusPad(best); sound(620, 0.04, 'triangle', 700, 0.05); }
+}
+function padSlot(step) {                                             // следующая непустая ячейка
+  for (let k = 1; k <= 9; k++) { const i = (G.sel + step * k + 81) % 9; if (G.hot[i] && (creative() || count(G.hot[i]) > 0)) { G.sel = i; break; } }
+  hudDirty = true;
+  if (state === 'bag') drawBag();
+}
+const press = key => { _pressed.add(key); _stepPressed.add(key); };
+function releasePad() {
+  for (const name of Object.keys(PAD)) _held.delete(`pad-${name}`);
+  if (pad.down.r2) mouse.left = false;
+  if (pad.down.l2) mouse.right = false;
+  pad.down = {};
+  pad.x = pad.y = 0;
+  pad.run = false;
+}
+function pollPad(dt) {
+  const now = readPad();
+  if (!now) {
+    if (pad.seen) { releasePad(); pad.seen = false; padMode(false); padNote('Джойстик отключился'); if (state === 'playing') press('Escape'); }
+    return;
+  }
+  pad.device = now.g;
+  if (!pad.seen) { pad.seen = true; padNote('Джойстик подключён! Для звука один раз щёлкни мышкой'); }
+  const { down, sticks: [lx, ly, rx, ry] } = now, was = pad.down;
+  if (Object.values(down).some(Boolean) || lx || ly || rx || ry) { padMode(true); _unlockSound(); }
+  if (!pad.on) { pad.down = down; pad.x = pad.y = 0; return; }
+  for (const name of Object.keys(PAD)) if (was[name] && !down[name]) {
+    if (name !== 'l3') _held.delete(`pad-${name}`);
+    if (name === 'r2') mouse.left = false;
+    if (name === 'l2') mouse.right = false;
+  }
+  const hit = name => down[name] && !was[name];
+  pad.down = down;
+  if (state === 'playing') {
+    pad.x = lx; pad.y = -ly;
+    if (pad.where !== state) { pad.where = state; focusPad(null); }
+    // Обзор: чем сильнее наклон, тем быстрее; возле цели — медленнее, чтобы легче было попасть.
+    const gun = ITEM[held()]?.gun, slow = (1 - look.zoom * 0.5) * (gun && padNearFoe() ? 0.5 : 1);
+    look.yaw -= rx * Math.abs(rx) ** 0.6 * 3.4 * slow * dt;
+    look.pitch = clamp(look.pitch - ry * Math.abs(ry) ** 0.6 * 2.3 * slow * dt, -1.45, 1.35);
+    for (const [name, key] of Object.entries(PAD_KEYS)) if (hit(name) && name !== 'l3') {
+      if (key === 'h') { _helpFrom = 'paused'; lockLost = performance.now(); document.exitPointerLock?.(); show('help'); return; }
+      press(key);
+      _held.set(`pad-${name}`, key);
+    }
+    if (hit('l3')) pad.run = !pad.run;                               // нажал на стик — бежит, пока не остановится
+    if (!lx && !ly) pad.run = false;
+    if (pad.run) _held.set('pad-l3', 'ShiftLeft'); else _held.delete('pad-l3');
+    if (hit('r2')) mouse.left = true;
+    if (hit('l2')) mouse.right = mouse.use = true;
+    if (hit('r1') || hit('right')) padSlot(1);
+    if (hit('l1') || hit('left')) padSlot(-1);
+    if (hit('options')) press('Escape');
+    return;
+  }
+  // Меню
+  pad.x = pad.y = 0;
+  if (pad.where !== state) { pad.where = state; pad.moved = false; focusPad(null); pad.rect = null; for (const name of Object.keys(PAD)) _held.delete(`pad-${name}`); }
+  if (state === 'help') { if (Object.keys(PAD).some(hit)) press('Escape'); return; }
+  if (state === 'talk') { if (hit('x') || hit('o') || hit('r2')) press('Space'); else if (hit('options')) press('Escape'); return; }
+  if (pad.el && !pad.el.isConnected) { const r = pad.rect; pad.el = null; if (r) focusPad(padButtons().map(el => [el, el.getBoundingClientRect()]).sort((a, b) => Math.hypot(a[1].x - r.x, a[1].y - r.y) - Math.hypot(b[1].x - r.x, b[1].y - r.y))[0]?.[0] ?? null); }
+  if (!pad.moved || !pad.el?.offsetParent) focusPad(padHome(padButtons()));
+  if (pad.el) pad.rect = pad.el.getBoundingClientRect();
+  const dir = down.left || lx < -0.5 ? 'left' : down.right || lx > 0.5 ? 'right' : down.up || ly < -0.5 ? 'up' : down.down || ly > 0.5 ? 'down' : '';
+  if (dir !== pad.dir) { pad.dir = dir; pad.repeat = 0.38; if (dir) padMove(dir); }
+  else if (dir && (pad.repeat -= dt) < 0) { pad.repeat = 0.13; padMove(dir); }
+  if (state === 'bag') { if (hit('r1')) padSlotAny(1); if (hit('l1')) padSlotAny(-1); }
+  if (hit('x')) { pad.moved = true; pad.el?.click(); }
+  else if (hit('triangle') && state === 'bag') press('Escape');
+  else if ((hit('o') || (hit('options') && state !== 'skins')) && ['paused', 'bag', 'call', 'skins'].includes(state)) press('Escape');
+  else if (hit('create') || hit('touch')) press('h');
+}
+function padSlotAny(step) { G.sel = (G.sel + step + 9) % 9; hudDirty = true; drawBag(); }
+function padNearFoe() {
+  for (const m of mobs) {
+    if ((m.animal && m.kind !== 'rooster') || m.dead) continue;
+    _u.set(m.pos.x, m.pos.y + m.tall * 0.6, m.pos.z).sub(camera.position);
+    const far = _u.length();
+    if (far < 30 && _u.dot(aim.dir) / far > Math.cos(0.04 + 0.7 / far)) return true;
+  }
+  return !!ufo && rayUfo(camera.position, aim.dir) < 60;
+}
+let noteTimer = 0;
+function padNote(text) { $('pad-note').textContent = text; $('pad-note').hidden = false; clearTimeout(noteTimer); noteTimer = setTimeout(() => { $('pad-note').hidden = true; }, 5000); }
+// Подсказки говорят про те кнопки, которые сейчас в руках у игрока.
+const PAD_WORDS = [[/\(2\)/, '(R1)'], [/\(E\)/, '(△)'], [/\(правая кнопка\)/i, '(L2)'], [/кнопка E/, 'кнопка △'], [/кнопка [12](?=\D|$)/, 'кнопка R1'], [/правой кнопкой/, 'кнопкой L2'], [/Правая кнопка/, 'L2'], [/пробел/, '✕'], [/Кликни мышкой, чтобы смотреть вокруг/, '']];
+const padText = text => pad.on && typeof text === 'string' ? PAD_WORDS.reduce((s, [a, b]) => s.replace(a, b), text) : text;
+
 // ---------------------------------------------------------------- мышь
 let triedLock = false, lockLost = 0;
 function lockMouse() {
@@ -2964,7 +3350,10 @@ function lockMouse() {
 }
 function listen() {
   const canvas = renderer.domElement;
+  addEventListener('keydown', () => padMode(false));
+  addEventListener('mousedown', () => padMode(false));
   addEventListener('mousemove', event => {
+    if (Math.abs(event.movementX) + Math.abs(event.movementY) > 6) padMode(false);
     if (state !== 'playing') return;
     const k = 0.0023 * (1 - look.zoom * 0.5);
     look.yaw -= clamp(event.movementX, -200, 200) * k;
@@ -2998,6 +3387,8 @@ function listen() {
   };
   $('resume').onclick = () => { show('playing'); lockMouse(); };
   $('to-title').onclick = () => { save(); show('title'); refreshTitle(); };
+  $('open-skins').onclick = $('pause-skins').onclick = openSkins;
+  $('close-skins').onclick = closeSkins;
   $('close-bag').onclick = closeBag;
   $('hang-up').onclick = closeCall;
   for (const el of document.querySelectorAll('[data-ask]')) el.onclick = () => ask(el.dataset.ask);
@@ -3014,8 +3405,120 @@ function dressPlayer() {
   const shirt = saved.get('shirt', SHIRTS[0]);
   figure.mats.shirt.color.set(shirt);
   figure.vest.visible = !!G?.armor;
+  for (const el of $('skin-list').children) el.classList.toggle('on', el.dataset.skin === skinNow());
   [...$('shirts').children].forEach((el, i) => el.classList.toggle('on', SHIRTS[i] === shirt));
 }
+// ---------------------------------------------------------------- скины героя
+// Каждый скин — человечек с теми же частями (ноги, руки с кистью, голова), поэтому ходьба, оружие и броня работают у всех.
+const person = (look, ...hat) => { const f = makeFigure({ skin: '#ffcf4a', shirt: SHIRTS[0], pants: '#2b4a8f', shoes: '#f4f4f8', mood: 'happy', ...look }); if (hat.length) f.head.add(...hat); return f; };
+function makeSausage() {
+  const m = {}, own = (name, color) => m[name] = new THREE.MeshLambertMaterial({ color });
+  own('skin', '#d9623a'); own('dark', '#a33d1f'); own('shirt', SHIRTS[0]); own('sauce', '#ffd02e');
+  const turn = (key, points) => geo(key, () => new THREE.LatheGeometry(points.map(([x, y]) => new THREE.Vector2(x, y)), 24));
+  const limb = (x, y, ...parts) => { const g = group(...parts); g.position.set(x, y, 0); return g; };
+  const stick = (r, l) => geo(`stick${r},${l}`, () => new THREE.CapsuleGeometry(r, l, 4, 10));
+  const leg = x => limb(x, 0.42, mesh(stick(0.06, 0.2), m.dark, 0, -0.16, 0), mesh(rbox(0.19, 0.13, 0.28, 0.05), '#f4f4f8', 0, -0.355, -0.04));
+  const arm = x => { const hand = new THREE.Group(); hand.position.set(0, -0.42, 0); return Object.assign(limb(x, 0.98, mesh(stick(0.055, 0.24), m.dark, 0, -0.17, 0), mesh(ball(0.095), '#ffffff', 0, -0.39, 0), hand), { hand }); };
+  // Полоски от гриля и горчица лежат на круглом боку спереди и сзади.
+  const line = (key, r, points) => geo(key, () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 40, r, 6));
+  const round = (a, y, r = 0.283) => new V3(Math.sin(a) * r, y, Math.cos(a) * r);
+  const grill = [0.5, 0.68, 0.86].flatMap((y, i) => [0, Math.PI].map(side => mesh(line(`grill${i}${side}`, 0.018, [-0.75, -0.4, 0, 0.4, 0.75].map(a => round(side + a, y + a * 0.1, 0.274))), m.dark)));
+  const wave = mesh(line('mustard', 0.03, Array.from({ length: 11 }, (_, i) => round(Math.sin(i * 1.571) * 0.38, 0.42 + i * 0.068, 0.29))), m.sauce);
+  const bow = group(mesh(ball(0.045), m.shirt), ...[-1, 1].map(s => mesh(geo('bow', () => new THREE.ConeGeometry(0.085, 0.15, 10)), m.shirt, s * 0.085, 0, 0, 0, 0, s * 1.571)));
+  bow.position.set(0, 1.02, -0.3);
+  const torso = group(mesh(turn('sausageBody', [[0, 0.24], [0.1, 0.26], [0.19, 0.32], [0.25, 0.42], [0.275, 0.56], [0.28, 0.72], [0.27, 0.9], [0.25, 1.1], [0.2, 1.22], [0, 1.28]]), m.skin), ...grill, wave, bow);
+  const smile = mesh(faceGeo(), face('happy'));
+  smile.castShadow = false;
+  const head = group(mesh(turn('sausageHead', [[0, -0.2], [0.2, -0.2], [0.248, -0.14], [0.25, 0], [0.248, 0.17], [0.22, 0.27], [0.15, 0.35], [0.06, 0.39], [0, 0.4]]), m.skin), smile,
+    mesh(tube(0.035, 0.07, 0.1), m.dark, 0, 0.42, 0), mesh(turn('knot', [[0, 0], [0.035, 0], [0.085, 0.09], [0.06, 0.12], [0, 0.09]]), m.skin, 0, 0.45, 0), ...[-1, 1].map(s => mesh(ball(0.035), '#ff9d8f', s * 0.17, -0.06, -0.185)));
+  head.position.y = 1.27;
+  const legL = leg(-0.12), legR = leg(0.12), armL = arm(-0.31), armR = arm(0.31), root = group(legL, legR, armL, armR, torso, head);
+  root.scale.setScalar(0.68);
+  return { root, legL, legR, armL, armR, torso, head, mats: m, eye: 1.32, vest: mesh(tube(0.31, 0.31, 0.36, 24), '#8b9bb3', 0, 0.74, 0) };
+}
+const SKINS = [
+  ['hero', 'Герой', () => person({}, makeCap('#e5483f'))],
+  ['sausage', 'Сосисочка', makeSausage],
+  ['mam', 'Мамкинс', () => Object.assign(makeMam(), { vest: mesh(tube(0.6, 0.45, 0.5, 20), '#8b9bb3', 0, 1.33, 0) })],
+  ['ninja', 'Ниндзя', () => {
+    const f = person({ skin: '#ffd9b3', pants: '#23262e', shoes: '#3a3f4c' }), cloth = '#23262e';
+    f.head.add(mesh(tube(0.262, 0.255, 0.15, 24), cloth, 0, -0.145, 0), mesh(geo('hood', () => new THREE.SphereGeometry(0.266, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2)), cloth, 0, 0.1, 0), mesh(tube(0.27, 0.27, 0.07, 24), f.mats.shirt, 0, 0.115, 0),
+      ...[-1, 1].map(s => mesh(rbox(0.07, 0.26, 0.02, 0.008), f.mats.shirt, s * 0.05, 0, 0.3, 0.3, 0, s * 0.25)));
+    f.torso.add(mesh(rbox(0.63, 0.09, 0.35), cloth, 0, -0.24, 0), mesh(rbox(0.05, 0.75, 0.05, 0.015), '#5b6577', 0, 0.02, 0.21, 0, 0, 0.7), mesh(rbox(0.06, 0.24, 0.06, 0.015), '#e5483f', -0.3, 0.38, 0.21, 0, 0, 0.7));
+    return f;
+  }],
+  ['robot', 'Робот', () => {
+    const f = person({ skin: '#b9c4d4', pants: '#5b6577', shoes: '#3a4252' }), glow = new THREE.MeshBasicMaterial({ color: '#5ff2ff' });
+    f.head.children[1].visible = false;
+    f.head.add(mesh(rbox(0.54, 0.46, 0.5, 0.05), '#c9d3e2', 0, 0.02, 0), mesh(rbox(0.44, 0.2, 0.04, 0.015), '#1d2433', 0, 0.07, -0.25), ...[-1, 1].flatMap(s => [mesh(rbox(0.1, 0.1, 0.03, 0.01), glow, s * 0.11, 0.07, -0.27), mesh(tube(0.07, 0.07, 0.07), '#8b9bb3', s * 0.29, 0.03, 0, 0, 0, 1.571)]),
+      ...[-0.09, 0, 0.09].map(x => mesh(box(0.05, 0.06, 0.03), '#1d2433', x, -0.12, -0.25)), mesh(tube(0.015, 0.015, 0.16), '#8b9bb3', 0, 0.32, 0), mesh(ball(0.05), '#ff4f4f', 0, 0.42, 0));
+    f.torso.add(mesh(rbox(0.36, 0.28, 0.03, 0.01), '#dfe6f0', 0, 0.06, -0.165), ...['#ff4f4f', '#ffd23e', '#5fd35f'].map((c, i) => mesh(ball(0.035), c, (i - 1) * 0.1, 0.12, -0.185)), mesh(box(0.26, 0.05, 0.02), glow, 0, 0, -0.18));
+    return f;
+  }],
+  ['astro', 'Космонавт', () => {
+    const f = person({ skin: '#ffd9b3', shirt: '#f4f6fb', pants: '#e3e8f2', shoes: '#8b9bb3' }), trim = f.mats.shirt = new THREE.MeshLambertMaterial();
+    f.head.add(mesh(ball(0.36, 24), new THREE.MeshLambertMaterial({ color: '#cfeaff', transparent: true, opacity: 0.28, depthWrite: false }), 0, 0.02, 0));
+    f.torso.add(mesh(tube(0.27, 0.3, 0.08, 20), trim, 0, 0.34, 0), mesh(rbox(0.46, 0.56, 0.2, 0.05), '#dfe6f0', 0, 0.04, 0.26), mesh(rbox(0.63, 0.08, 0.35), trim, 0, -0.2, 0), mesh(rbox(0.26, 0.16, 0.03, 0.01), '#5b6577', 0, 0.08, -0.165), mesh(ball(0.03), '#ff4f4f', -0.06, 0.09, -0.185), mesh(ball(0.03), '#5fd35f', 0.04, 0.09, -0.185));
+    for (const a of [f.armL, f.armR]) a.add(mesh(rbox(0.26, 0.07, 0.3), trim, 0, -0.26, 0), mesh(rbox(0.24, 0.16, 0.27), '#ffffff', 0, -0.55, 0));
+    return f;
+  }],
+  ['princess', 'Принцесса', () => {
+    const f = person({ skin: '#ffe0c4', pants: '#ffd9ec', shoes: '#ff8fc7' }), hair = '#f2b632';
+    f.root.add(mesh(geo('skirt', () => new THREE.CylinderGeometry(0.29, 0.52, 0.52, 24, 1)), f.mats.shirt, 0, 0.56, 0), mesh(tube(0.53, 0.54, 0.06, 24), '#ffffff', 0, 0.3, 0));
+    f.head.add(mesh(geo('hood', () => new THREE.SphereGeometry(0.266, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2)), hair, 0, 0.09, 0.012), mesh(rbox(0.46, 0.62, 0.14, 0.06), hair, 0, -0.16, 0.2), ...[-1, 1].map(s => mesh(rbox(0.1, 0.42, 0.18, 0.04), hair, s * 0.24, -0.08, 0.04)),
+      mesh(tube(0.17, 0.15, 0.07, 10), '#ffcf3a', 0, 0.36, 0), ...[0, 1, 2, 3, 4].map(i => mesh(geo('spike', () => new THREE.ConeGeometry(0.05, 0.14, 4)), '#ffcf3a', Math.sin(i * 1.2566) * 0.14, 0.44, Math.cos(i * 1.2566) * 0.14)), mesh(ball(0.035), '#ff4f7a', 0, 0.37, -0.165));
+    return f;
+  }],
+  ['zombie', 'Добрый зомби', () => person({ skin: '#7fbf5a', pants: '#4a3f63', shoes: '#33303b' }, mesh(rbox(0.3, 0.07, 0.3, 0.02), '#24381c', 0, 0.235, 0), mesh(rbox(0.14, 0.03, 0.03, 0.01), '#24381c', 0.1, 0.2, -0.215, 0, 0, 0.4))],
+];
+const SKIN_FACE = {}, worn = {};
+function skinFigure(id) {
+  return worn[id] ??= (() => {
+    const f = SKINS.find(s => s[0] === id)[2]();
+    f.vest ??= mesh(rbox(0.66, 0.52, 0.4, 0.05), '#8b9bb3', 0, 1.08, 0);
+    f.vest.visible = false;
+    f.root.add(f.vest);
+    return f;
+  })();
+}
+const skinNow = () => SKINS.some(s => s[0] === saved.get('skin')) ? saved.get('skin') : 'hero';
+function wearSkin(id = skinNow()) {
+  const f = skinFigure(id);
+  if (f !== figure) {
+    if (figure) { f.root.position.copy(figure.root.position); f.root.rotation.copy(figure.root.rotation); scene.remove(figure.root); }
+    figure = f;
+    scene.add(f.root);
+    heldKey = undefined;                                             // вещь переложить в новую руку
+  }
+  dressPlayer();
+}
+function pickSkin(id) {
+  if (id === skinNow()) return;
+  saved.set('skin', id);
+  wearSkin(id);
+  const p = figure.root.position;
+  burst(p.x, p.y + 0.9, p.z, '#ffe36b', 22, 3.5, 0.1);
+  [523, 784, 1047].forEach((f, i) => setTimeout(() => sound(f, 0.12, 'triangle', f, 0.1), i * 70));
+}
+let skinsFrom = 'title';
+function openSkins() { skinsFrom = state === 'paused' ? 'paused' : 'title'; show('skins'); }
+function closeSkins() { lockLost = performance.now(); show(skinsFrom); }
+function moveSkin(step) { const i = SKINS.findIndex(s => s[0] === skinNow()); pickSkin(SKINS[(i + step + SKINS.length) % SKINS.length][0]); }
+function buildSkins() {
+  renderIcons(SKINS.map(([id]) => { const f = skinFigure(id); return [id, f.root, { face: 0.53 }]; }), 192, SKIN_FACE);
+  $('skin-list').replaceChildren(...SKINS.map(([id, name]) => {
+    const el = document.createElement('button'), img = document.createElement('img');
+    img.src = SKIN_FACE[id];
+    img.alt = '';
+    el.append(img, name);
+    el.dataset.skin = id;
+    el.onclick = () => { pickSkin(id); el.blur(); };
+    return el;
+  }));
+  wearSkin();
+}
+const posing = () => state === 'title' || state === 'skins';         // герой красуется перед камерой
+
 function begin(mode, fresh) { choice = { mode, fresh }; startRound(); lockMouse(); }
 function refreshTitle() {
   const has = !!load('survival') || (G?.mode === 'survival' && G.edits.size > 0);
@@ -3055,11 +3558,6 @@ function build() {
   sea = new THREE.MeshLambertMaterial({ color: '#3b84cf' });
   for (const [x, z, w, d] of [[MID, -150, 700, 300], [MID, SZ + 150, 700, 300], [-150, MID, 300, SZ], [SX + 150, MID, 300, SZ]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), sea); m.rotation.x = -Math.PI / 2; m.position.set(x, SEA + 0.85, z); scene.add(m); }
 
-  figure = makeFigure({ skin: '#ffcf4a', shirt: SHIRTS[0], pants: '#2b4a8f', shoes: '#f4f4f8', mood: 'happy' });
-  figure.head.add(makeCap('#e5483f'));
-  figure.vest = mesh(rbox(0.66, 0.52, 0.4, 0.05), '#8b9bb3', 0, 1.08, 0);
-  figure.root.add(figure.vest);
-  scene.add(figure.root);
   makePets();
   makeBots();
   buildStory();
@@ -3074,6 +3572,7 @@ function build() {
   }
   fpHold = new THREE.Group();
   camera.add(fpHold);
+  buildSkins();
 
   bitMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial(), BITS);
   bitMesh.frustumCulled = false;
@@ -3137,7 +3636,7 @@ function update(dt) {
   if (reloadT > 0 && (reloadT -= dt) <= 0) for (const k of ['rifle1', 'rifle2', 'rifle3']) if (k === held()) ammo[k] = ITEM[k].gun.mag;
 
   // Ходьба
-  const f = (isHeld('up') ? 1 : 0) - (isHeld('down') ? 1 : 0), s = (isHeld('right') ? 1 : 0) - (isHeld('left') ? 1 : 0), len = Math.hypot(f, s) || 1;
+  const f = (isHeld('up') ? 1 : 0) - (isHeld('down') ? 1 : 0) + pad.y, s = (isHeld('right') ? 1 : 0) - (isHeld('left') ? 1 : 0) + pad.x, len = Math.max(1, Math.hypot(f, s));      // стиком можно идти медленно
   const speed = (isHeld('run') ? 7.4 : 5.2) * (speedT > 0 ? 1.4 : 1) * (player.water ? 0.62 : 1), sin = Math.sin(look.yaw), cos = Math.cos(look.yaw);
   const mx = (-sin * f + cos * s) / len * speed, mz = (-cos * f - sin * s) / len * speed;
   player.vel.x = damp(player.vel.x, mx, player.ground ? 16 : 7, dt);
@@ -3200,6 +3699,8 @@ function update(dt) {
   updateEggs(dt);
   updateBots(dt);
   updateStory(dt);
+  if (state !== 'playing') return;
+  updateEvents(dt);
   if (state !== 'playing') return;
   pets.forEach((p, i) => updatePet(p, i, dt));
   for (const b of bombs) if ((b.fuse -= dt) <= 0) { b.done = true; scene.remove(b.mesh); explode(b); }
@@ -3264,8 +3765,8 @@ function drawCamera(dt, alpha) {
   const px = lerp(player.old.x, player.pos.x, alpha), py = lerp(player.old.y, player.pos.y, alpha), pz = lerp(player.old.z, player.pos.z, alpha);
   figure.root.position.set(px, damp(figure.root.position.y, py, player.ground ? 22 : 60, dt), pz);
   if (Math.abs(figure.root.position.y - py) > 2) figure.root.position.y = py;
-  const eyeY = figure.root.position.y + 1.62;
-  if (state === 'title') {
+  const eyeY = figure.root.position.y + (figure.eye ?? 1.62);
+  if (posing()) {
     title0 += dt * 0.12;
     const a = Math.sin(title0) * 0.7 + 0.5, x = px + Math.sin(a) * 5, z = pz + Math.cos(a) * 5;
     camera.position.set(x, Math.max(py + 1.9, top[clamp(Math.floor(z), 0, SZ - 1) * SX + clamp(Math.floor(x), 0, SX - 1)] + 2), z);
@@ -3300,7 +3801,7 @@ function drawCamera(dt, alpha) {
 }
 
 function showHeld() {
-  const key = state === 'title' ? 'rifle1' : held() ?? null;
+  const key = posing() ? 'rifle1' : held() ?? null;
   if (key === heldKey) return;
   heldKey = key;
   for (const hand of [figure.armR.hand, fpHold]) {
@@ -3320,11 +3821,11 @@ function showHeld() {
 
 function drawPlayer(dt) {
   const f = figure, speed = state === 'playing' ? Math.hypot(player.vel.x, player.vel.z) : 0, sw = Math.sin(walk * 2.1) * Math.min(1, speed / 4) * 0.8, item = ITEM[heldKey], now = performance.now() / 1000;
-  f.root.visible = state === 'title' || (!look.first && drawCamera.back > 0.9);
+  f.root.visible = posing() || (!look.first && drawCamera.back > 0.9);
   fpHold.visible = !f.root.visible;
   recoil = damp(recoil, 0, 18, dt);
   swing = damp(swing, 0, 9, dt);
-  const chop = Math.sin(swing * Math.PI) * 1.1, pitch = state === 'title' ? 0 : look.pitch;
+  const chop = Math.sin(swing * Math.PI) * 1.1, pitch = posing() ? 0 : look.pitch;
   f.legL.rotation.x = player.ground || state !== 'playing' ? sw : 0.5;
   f.legR.rotation.x = player.ground || state !== 'playing' ? -sw : -0.5;
   f.torso.scale.y = 1 + Math.sin(now * 2.4) * 0.008;
@@ -3337,7 +3838,7 @@ function drawPlayer(dt) {
     f.armR.rotation.set((item ? 0.95 : -sw) + chop, 0, 0);
     f.armL.rotation.set(sw, 0, 0);
   }
-  if (state === 'title') f.armL.rotation.set(0, 0, -2.6 + Math.sin(now * 7) * 0.3);   // машет рукой
+  if (posing()) f.armL.rotation.set(0, 0, -2.6 + Math.sin(now * 7) * 0.3);   // машет рукой
   fpHold.position.set(0.3, -0.27 + Math.sin(walk * 2.1) * 0.012, -0.58 + recoil * 0.07 + (reloadT > 0 ? 0.06 : 0));
   fpHold.rotation.set(-chop * 0.8 - (reloadT > 0 ? 0.5 : 0), 0.06, 0);
   if (look.zoom > 0.01) fpHold.position.x = lerp(0.3, 0.02, look.zoom);
@@ -3355,7 +3856,7 @@ function drawMobs(dt) {
     const speed = Math.hypot(m.vel.x, m.vel.z);
     if (moving) m.phase += speed * dt * (m.animal ? 9 * Math.min(1, 0.35 / (BEAST[m.kind]?.legs[0] ?? 0.3)) : 3.2) / m.size;
     const sw = Math.sin(m.phase) * Math.min(1, speed) * 0.7;
-    if (m.animal) { b.legs[0].rotation.x = sw; b.legs[1].rotation.x = -sw; r.rotation.z = Math.sin(m.phase) * (m.tall > 1.2 ? 0.02 : 0.05); r.scale.setScalar(m.grow ?? 1); continue; }
+    if (m.animal) { b.legs[0].rotation.x = sw; b.legs[1].rotation.x = -sw; if (b.peck) b.peck.rotation.x = m.peckT > 1.8 ? -Math.sin((2.2 - m.peckT) * 7.85) * 0.75 : 0; r.rotation.z = Math.sin(m.phase) * (m.tall > 1.2 ? 0.02 : 0.05); r.scale.setScalar(m.grow ?? 1); continue; }
     if (m.age < 0.9) { r.position.y -= (1 - m.age / 0.9) * m.tall; if (moving && Math.random() < 0.3) burst(m.pos.x, m.pos.y + 0.1, m.pos.z, '#8a5d3b', 1, 2); }
     b.legL.rotation.x = sw; b.legR.rotation.x = -sw;
     const bite = m.bite > 0.7 ? (m.bite - 0.7) * 2 : 0;
@@ -3446,6 +3947,7 @@ function draw(dt, alpha) {
   drawBots(dt);
   drawEggs();
   drawStory();
+  drawEvents(dt);
   if (state === 'playing') rebuildLazily(dt);
 
   const running = state !== 'paused' && state !== 'bag' && state !== 'call' && state !== 'help' && state !== 'talk';
@@ -3500,7 +4002,7 @@ $('best').textContent = best === null ? '—' : formatScore(best);
 
 function show(next) {
   state = next;
-  for (const id of ['title', 'paused', 'over', 'help', 'bag', 'call', 'talk']) $(id).classList.toggle('show', id === next || (id === 'over' && next === 'won'));
+  for (const id of ['title', 'paused', 'over', 'help', 'bag', 'call', 'talk', 'skins']) $(id).classList.toggle('show', id === next || (id === 'over' && next === 'won'));
 }
 
 function startRound() {
@@ -3531,6 +4033,7 @@ let _accumulator = 0;
 function frame() {
   const dt = Math.min(_clock.getDelta(), 0.1);       // a hidden window must not leap ahead
 
+  pollPad(dt);
   if (wasPressed('mute')) { _muted = !_muted; saved.set('muted', _muted); }
   if (state === 'help') {
     if (_pressed.size) show(_helpFrom);
@@ -3547,6 +4050,13 @@ function frame() {
     else if (wasPressed('leave') && history.length > 1) history.back();   // back to Game Vibes, mid-round
   } else if (state === 'bag') {
     if (wasPressed('pause') || wasPressed('bag')) closeBag();
+  } else if (state === 'skins') {
+    if (wasPressed('pause') || wasPressed('action')) closeSkins();
+    else if (wasPressed('left') || wasPressed('lookLeft')) moveSkin(-1);
+    else if (wasPressed('right') || wasPressed('lookRight')) moveSkin(1);
+    else if (wasPressed('up') || wasPressed('lookUp')) moveSkin(-4);
+    else if (wasPressed('down') || wasPressed('lookDown')) moveSkin(4);
+    else SKINS.forEach(([id], i) => { if (wasPressed(`slot${i + 1}`)) pickSkin(id); });
   } else if (state === 'talk') {
     if (wasPressed('pause')) endTalk();
     else if (wasPressed('action') || wasClicked(0)) nextTalk();
