@@ -106,12 +106,16 @@
   #bag h3:first-child { margin-top: 0; }
   #columns { display: flex; gap: 22px; min-height: 0; }
   #columns > section { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  #wear { display: grid; grid-template-columns: repeat(4, minmax(0, 92px)); gap: 8px; margin-bottom: 14px; }
+  #guard { color: var(--ok); margin-left: 8px; }
+  #wear .empty { border-style: dashed; }
+  #wear .empty img { filter: grayscale(1) opacity(.3); }
   #items { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; align-content: start; overflow-y: auto; pointer-events: auto; }
-  #items .slot { background: #e9e2d0; border-color: #d3cab2; }
-  #items .slot.on { border-color: var(--hot); }
-  #items .slot img { inset: 2% 14% auto; width: 72%; height: 72%; }
+  :is(#items, #wear) .slot { background: #e9e2d0; border-color: #d3cab2; }
+  :is(#items, #wear) .slot.on { border-color: var(--hot); }
+  :is(#items, #wear) .slot img { inset: 2% 14% auto; width: 72%; height: 72%; }
   #items .slot i { top: 2px; right: 5px; bottom: auto; color: var(--ink); text-shadow: none; }
-  #items .slot u { position: absolute; left: 2px; right: 2px; bottom: 3px; text-decoration: none; font-size: 11px; line-height: 1; text-align: center; }
+  :is(#items, #wear) .slot u { position: absolute; left: 2px; right: 2px; bottom: 3px; text-decoration: none; font-size: 11px; line-height: 1; text-align: center; }
   #recipes { overflow-y: auto; pointer-events: auto; padding-right: 6px; }
   .recipe { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 5px 10px; margin-bottom: 5px; border-radius: 10px; background: #efe8d8; text-align: left; cursor: default; }
   .recipe > img { width: 46px; height: 46px; opacity: .6; }
@@ -185,7 +189,7 @@
 <div id="bag" class="screen"><div>
   <header><h1>СУМКА</h1><button id="close-bag" class="btn">Закрыть (E)</button></header>
   <div id="columns">
-    <section><h2>Нажми на вещь, чтобы взять её в руку</h2><div id="items"></div></section>
+    <section><h2>На тебе надето <span id="guard"></span></h2><div id="wear"></div><h2>Нажми на вещь, чтобы взять или надеть</h2><div id="items"></div></section>
     <section><h2>Что можно сделать</h2><div id="recipes"></div></section>
   </div>
 </div></div>
@@ -1002,7 +1006,6 @@ const MODEL = {
   rolls: () => group(mesh(rbox(0.62, 0.05, 0.36, 0.015), '#b57b42', 0, -0.11, 0), makeRoll(-0.18, 0.02, '#ff8f3f'), makeRoll(0.06, -0.05, '#7ccf5a'), makeRoll(0.17, 0.09, '#ff6f7f')),
   tomatoItem: () => group(mesh(ball(0.2, 16), '#e0382c'), ...[0, 1, 2, 3, 4].map(i => mesh(box(0.05, 0.02, 0.14), '#3a8a35', Math.sin(i * 1.257) * 0.07, 0.19, Math.cos(i * 1.257) * 0.07, 0.3, i * 1.257))),
   medkit: () => group(mesh(rbox(0.5, 0.34, 0.24, 0.04), '#ffffff'), mesh(box(0.2, 0.065, 0.26), '#2fb35a'), mesh(box(0.065, 0.2, 0.26), '#2fb35a'), mesh(rbox(0.18, 0.05, 0.06, 0.012), '#8b95a3', 0, 0.2, 0)),
-  armor: () => group(mesh(rbox(0.5, 0.5, 0.26, 0.05), '#7f8ea3'), mesh(rbox(0.38, 0.3, 0.3, 0.05), '#a9b8cc'), mesh(rbox(0.13, 0.12, 0.28), '#5a6472', -0.19, 0.28, 0), mesh(rbox(0.13, 0.12, 0.28), '#5a6472', 0.19, 0.28, 0), mesh(ball(0.06), '#4fc3f7', 0, 0.02, 0.15)),
   water: () => group(mesh(tube(0.15, 0.15, 0.34, 20), glassy('#4fb4f5', 0.85), 0, -0.04, 0), mesh(tube(0.165, 0.165, 0.42, 20), glassy('#dff6ff', 0.35), 0, 0, 0), mesh(tube(0.17, 0.17, 0.08, 20), '#3f7fe5', 0, 0.24, 0), mesh(tube(0.168, 0.168, 0.13, 20), '#ffffff', 0, -0.02, 0), mesh(ball(0.045), '#4fb4f5', 0.1, -0.02, 0.12)),
   juice: () => group(mesh(tube(0.15, 0.115, 0.36, 20), '#ffa02e', 0, -0.03, 0), mesh(tube(0.165, 0.125, 0.44, 20), glassy('#eefaff', 0.16)), mesh(tube(0.012, 0.012, 0.5, 8), '#e5483f', 0.04, 0.16, 0, 0, 0, -0.25), mesh(tube(0.11, 0.11, 0.03, 20), '#ff8a1f', -0.13, 0.22, 0.03, Math.PI / 2, 0, 0), mesh(tube(0.085, 0.085, 0.035, 20), '#ffd08a', -0.13, 0.22, 0.03, Math.PI / 2, 0, 0)),
   kinder: () => { const half = (key, from) => geo(key, () => { const s = new THREE.SphereGeometry(0.2, 20, 10, 0, Math.PI * 2, from, Math.PI / 2); s.scale(1, from ? 1.1 : 1.45, 1); return s; });
@@ -1090,7 +1093,6 @@ const ITEM = {
   plate: { name: 'Тарелка', furn: true, small: true }, cup: { name: 'Стакан', furn: true, small: true },
   toyCar: { name: 'Игрушка: машинка', furn: true, small: true }, toyDino: { name: 'Игрушка: динозавр', furn: true, small: true }, toyDuck: { name: 'Игрушка: уточка', furn: true, small: true },
   iron: { name: 'Железо', raw: true }, gold: { name: 'Золото', raw: true }, wheat: { name: 'Пшеница', raw: true, look: B.WHEAT }, tomato: { name: 'Помидор', raw: true, look: 'tomatoItem' }, orange: { name: 'Апельсин', raw: true, look: 'orangeItem' },
-  armor: { name: 'Броня', raw: true },
   egg: { name: 'Яйцо', egg: true }, eggColor: { name: 'Цветное яйцо', egg: true }, eggGold: { name: 'Золотое яйцо', egg: true },
 };
 const FOODS = ['nuggets', 'fish', 'pasta', 'cheese', 'ketchup', 'rolls', 'water', 'juice', 'kinder'];
@@ -1106,11 +1108,73 @@ const RECIPES = [
   ]],
   ['Против зомби', [
     ['sword1', 1, { wood: 1, planks: 2 }], ['sword2', 1, { iron: 4, planks: 1 }], ['sword3', 1, { gold: 5, iron: 3 }],
-    ['pick2', 1, { iron: 3, planks: 2 }], ['rifle2', 1, { iron: 8, planks: 4 }], ['rifle3', 1, { gold: 8, iron: 8 }], ['armor', 1, { iron: 6 }], ['turret', 1, { iron: 5, stone: 5 }], ['tnt', 2, { sand: 4, iron: 1 }],
+    ['pick2', 1, { iron: 3, planks: 2 }], ['rifle2', 1, { iron: 8, planks: 4 }], ['rifle3', 1, { gold: 8, iron: 8 }], ['turret', 1, { iron: 5, stone: 5 }], ['tnt', 2, { sand: 4, iron: 1 }],
   ]],
 ];
 
 const _models = {};
+// ---- броня: четыре вида, у каждого шлем, нагрудник, штаны и ботинки. part — какую долю защиты даёт часть, power — вид.
+const GEAR = { helm: { name: 'шлем', part: 0.2 }, chest: { name: 'нагрудник', part: 0.35 }, pants: { name: 'штаны', part: 0.3, many: true }, boots: { name: 'ботинки', part: 0.15, many: true } };
+const TIER = {
+  wood: { names: ['Деревянный', 'Деревянные'], from: 'planks', cost: [4, 7, 6, 3], power: 0.35, main: '#b98048', trim: '#6b4526' },
+  cheese: { names: ['Сырный', 'Сырные'], from: 'cheese', cost: [3, 6, 5, 2], power: 0.45, main: '#ffd95e', trim: '#ee8f1f' },
+  iron: { names: ['Железный', 'Железные'], from: 'iron', cost: [3, 6, 5, 3], power: 0.6, main: '#c6d0df', trim: '#5a6b85' },
+  gold: { names: ['Золотой', 'Золотые'], from: 'gold', cost: [3, 6, 5, 3], power: 0.75, main: '#f7b520', trim: '#c4242f' },
+};
+const domeGeo = () => geo('dome', () => new THREE.SphereGeometry(1, 22, 9, 0, Math.PI * 2, 0, Math.PI / 2));
+// Шлем нужного размера: купол, ободок и щитки у щёк, лицо остаётся открытым.
+function helmParts(main, trim, r = 0.29, y = 0.09, tall = 1) {
+  const dome = mesh(domeGeo(), main, 0, y, 0);
+  dome.scale.set(r, r * tall, r);
+  return [dome, mesh(tube(r + 0.012, r + 0.012, 0.055, 24), trim, 0, y, 0), ...[-1, 1].map(s => mesh(rbox(0.05, 0.2, 0.17, 0.02), main, s * (r - 0.01), y - 0.12, 0.03)), mesh(rbox(0.05, 0.09, r * 1.3, 0.02), trim, 0, y + r * tall, 0.01)];
+}
+const GEAR_MODEL = {
+  helm: (a, b) => group(...helmParts(a, b)),
+  chest: (a, b) => group(mesh(rbox(0.5, 0.48, 0.28, 0.06), a), ...[-1, 1].map(s => mesh(rbox(0.2, 0.15, 0.32, 0.05), b, s * 0.31, 0.2, 0)), mesh(rbox(0.52, 0.07, 0.3, 0.02), b, 0, -0.19, 0), mesh(ball(0.07), b, 0, 0.05, 0.14)),
+  pants: (a, b) => group(mesh(rbox(0.48, 0.16, 0.26, 0.04), b, 0, 0.26, 0), ...[-1, 1].map(s => mesh(rbox(0.21, 0.5, 0.25, 0.04), a, s * 0.125, -0.02, 0)), ...[-1, 1].map(s => mesh(rbox(0.16, 0.11, 0.05, 0.02), b, s * 0.125, -0.05, 0.12))),
+  boots: (a, b) => group(...[-1, 1].flatMap(s => [mesh(rbox(0.2, 0.3, 0.2, 0.04), a, s * 0.16, 0.05, -0.06), mesh(rbox(0.21, 0.14, 0.38, 0.05), a, s * 0.16, -0.08, 0.03), mesh(rbox(0.22, 0.05, 0.4, 0.015), b, s * 0.16, -0.15, 0.03)])),
+};
+for (const [tier, t] of Object.entries(TIER)) for (const [slot, s] of Object.entries(GEAR)) {
+  ITEM[`${slot}_${tier}`] = { name: `${t.names[s.many ? 1 : 0]} ${s.name}`, gear: slot, tier };
+  MODEL[`${slot}_${tier}`] = () => GEAR_MODEL[slot](t.main, t.trim);
+}
+RECIPES.push(...Object.entries(TIER).map(([tier, t]) => [`${{ wood: 'Деревянная', cheese: 'Сырная', iron: 'Железная', gold: 'Золотая' }[tier]} броня`, Object.keys(GEAR).map((slot, i) => [`${slot}_${tier}`, 1, { [t.from]: t.cost[i] }])]));
+const wornTier = slot => G?.wear?.[slot] ? TIER[ITEM[G.wear[slot]].tier] : null;
+const guard = () => Object.entries(GEAR).reduce((sum, [slot, s]) => sum + s.part * (wornTier(slot)?.power ?? 0), 0);
+const cheesy = () => Object.keys(GEAR).filter(slot => wornTier(slot) === TIER.cheese).length;
+function wear(key) {                                                 // надеть, а если уже надето — снять
+  const slot = ITEM[key].gear;
+  if (G.wear[slot] === key) delete G.wear[slot]; else G.wear[slot] = key;
+  sound(G.wear[slot] ? 480 : 380, 0.12, 'triangle', G.wear[slot] ? 760 : 260, 0.1);
+  noise(0.06, 0.12, 2600);
+  dressPlayer();
+}
+// Броня на герое. У скинов разное тело, поэтому размеры свои: fit = { helm, leg, boot, waist }.
+function makeGear(f) {
+  const fit = { helm: [0.29, 0.09, 1], leg: [0.335, 0.4, 0.345, -0.21], boot: [0.345, 0.25, 0.42, -0.605, -0.03], waist: [0.64, 0.13, 0.36, 0.77], badge: [1.14, -0.2], pads: true, ...f.fit }, gear = {};
+  for (const slot of Object.keys(GEAR)) gear[slot] = { main: new THREE.MeshLambertMaterial(), trim: new THREE.MeshLambertMaterial(), parts: [] };
+  const put = (slot, parent, ...parts) => { parent.add(...parts); gear[slot].parts.push(...parts); }, m = s => gear[s].main, t = s => gear[s].trim;
+  put('helm', f.head, ...helmParts(m('helm'), t('helm'), ...fit.helm));
+  f.vest.material = m('chest');
+  gear.chest.parts.push(f.vest);
+  put('chest', f.root, mesh(ball(0.075), t('chest'), 0, ...fit.badge));
+  if (fit.pads) for (const a of [f.armL, f.armR]) put('chest', a, mesh(rbox(0.31, 0.17, 0.36, 0.05), t('chest'), 0, 0.05, 0));
+  const [w, h, d, y] = fit.leg, [bw, bh, bd, by, bz] = fit.boot, [ww, wh, wd, wy] = fit.waist;
+  put('pants', f.root, mesh(rbox(ww, wh, wd, 0.04), t('pants'), 0, wy, 0));
+  for (const l of [f.legL, f.legR]) {
+    put('pants', l, mesh(rbox(w, h, d, Math.min(w, h) * 0.18), m('pants'), 0, y, 0));
+    put('boots', l, mesh(rbox(bw, bh, bd, 0.05), m('boots'), 0, by, bz), mesh(rbox(bw + 0.015, 0.05, bd + 0.015, 0.015), t('boots'), 0, by - bh / 2 + 0.02, bz));
+  }
+  return gear;
+}
+function showGear(f) {
+  f.gear ??= makeGear(f);
+  for (const [slot, { main, trim, parts }] of Object.entries(f.gear)) {
+    const tier = wornTier(slot);
+    for (const p of parts) p.visible = !!tier;
+    if (tier) { main.color.set(tier.main); trim.color.set(tier.trim); }
+  }
+}
 function modelOf(key) {
   return _models[key] ??= (() => {
     const item = ITEM[key], look = item.look ?? item.block;
@@ -1188,7 +1252,7 @@ function give(key, n = 1, quiet = false) {
   if (creative()) return;
   G.inv[key] = (G.inv[key] ?? 0) + n;
   const item = ITEM[key];
-  if (!item.raw && !G.hot.includes(key)) {
+  if (!item.raw && !item.gear && !G.hot.includes(key)) {
     const older = { rifle2: ['rifle1'], rifle3: ['rifle2', 'rifle1'], pick2: ['pick1'], sword2: ['sword1'], sword3: ['sword2', 'sword1'] }[key]?.map(k => G.hot.indexOf(k)).find(i => i >= 0) ?? -1;
     const free = older >= 0 ? older : G.hot.indexOf(null);
     if (free >= 0) G.hot[free] = key;
@@ -2916,7 +2980,7 @@ function drawEvents(dt) {
 // ---------------------------------------------------------------- игрок: урон, еда, выстрелы, блоки
 function hurtPlayer(dmg, px, pz) {
   if (creative() || safeT > 0 || state !== 'playing') return;
-  G.hp -= G.armor ? dmg * 0.5 : dmg;
+  G.hp -= dmg * (1 - guard());
   calmT = 0;
   hurtFlash = 1;
   rumble(0.8, 0.6, 220);
@@ -3137,7 +3201,7 @@ function openWorld({ mode, fresh }) {
   callWait = { food: 0, help: 0 };
   petAim = titleSpots = null;
   for (const p of pets) p.away = true;
-  G = { seed: Math.floor(random() * 2 ** 31), mode, inv: mode === 'creative' ? {} : { rifle1: 1, pick1: 1, nuggets: 3, sword1: 1 }, sel: 0, hp: 20, food: 20, time: 8, day: 1, kills: 0, step: 0, told: -1, base: 0, shards: 0, shard: null, guarded: false, altar: null, hero: false, side: null, jobs: 0, swords: true, stats: {}, armor: false, home: null, pos: null, yaw: 0.6, bossDay: [], pets: {}, clock: 0, met: [], fans: [], nest: [], city: null,
+  G = { seed: Math.floor(random() * 2 ** 31), mode, inv: mode === 'creative' ? {} : { rifle1: 1, pick1: 1, nuggets: 3, sword1: 1 }, sel: 0, hp: 20, food: 20, time: 8, day: 1, kills: 0, step: 0, told: -1, base: 0, shards: 0, shard: null, guarded: false, altar: null, hero: false, side: null, jobs: 0, swords: true, stats: {}, wear: {}, home: null, pos: null, yaw: 0.6, bossDay: [], pets: {}, clock: 0, met: [], fans: [], nest: [], city: null,
     hot: mode === 'creative' ? ['rifle3', 'pick2', 'planks', 'brick', 'glass', 'red', 'fridge', 'lamp', 'tnt'] : ['rifle1', 'pick1', 'nuggets', 'sword1', null, null, null, null, null], ...old, edits: new Map() };
   generate(G.seed);
   if (old) {
@@ -3145,6 +3209,7 @@ function openWorld({ mode, fresh }) {
     for (let z = 0; z < SZ; z++) for (let x = 0; x < SX; x++) findTop(x, z);
     for (const f of old.furn) addFurniture(...f);
   }
+  if (old?.armor) { for (const slot of Object.keys(GEAR)) { G.inv[`${slot}_iron`] = 1; G.wear[slot] = `${slot}_iron`; } delete G.armor; }      // прежняя броня стала железным набором
   if (old && !old.swords && !creative() && !G.inv.sword1) give('sword1', 1, true);      // в старый мир меч приходит подарком
   delete G.furn;
   for (const c of chunks) buildChunk(c);
@@ -3236,7 +3301,9 @@ function closeBag() { show('playing'); lockMouse(); sound(700, 0.06, 'triangle',
 function craft(key, n, needs) {
   if (Object.entries(needs).some(([k, c]) => count(k) < c)) return;
   for (const [k, c] of Object.entries(needs)) take(k, c);
-  if (key === 'armor') { G.armor = true; dressPlayer(); toast('Броня надета! Урон в два раза меньше', 'armor'); } else give(key, n);
+  give(key, n);
+  const slot = ITEM[key].gear;
+  if (slot && (wornTier(slot)?.power ?? 0) < TIER[ITEM[key].tier].power) { wear(key); toast(`Надето! Защита ${Math.round(guard() * 100)}%`, key); }
   stat(`made:${key}`);
   sound(600, 0.1, 'triangle', 900, 0.12);
   noise(0.06, 0.15, 1800);
@@ -3246,11 +3313,13 @@ function drawBag() {
   const all = creative(), keys = all ? Object.keys(ITEM).filter(k => !ITEM[k].raw) : Object.keys(ITEM).filter(k => count(k));
   $('items').replaceChildren(...keys.map(key => {
     const el = document.createElement('button');
-    el.className = `slot${G.hot.includes(key) ? ' on' : ''}`;
+    const slot = ITEM[key].gear;
+    el.className = `slot${(slot ? G.wear[slot] === key : G.hot.includes(key)) ? ' on' : ''}`;
     el.title = ITEM[key].name;
     el.innerHTML = `<img src="${ICON[key]}">${all ? '' : `<i>${count(key)}</i>`}<u>${ITEM[key].name}</u>`;
     el.onclick = () => {
       if (ITEM[key].raw) return;
+      if (slot) { wear(key); return drawBag(); }
       const where = G.hot.indexOf(key);
       if (where >= 0) G.sel = where; else G.hot[G.sel] = key;
       hudDirty = true;
@@ -3258,13 +3327,22 @@ function drawBag() {
     };
     return el;
   }));
+  $('wear').replaceChildren(...Object.entries(GEAR).map(([slot, s]) => {
+    const el = document.createElement('button'), key = G.wear[slot];
+    el.className = `slot${key ? ' on' : ' empty'}`;
+    el.title = key ? `${ITEM[key].name}: снять` : s.name;
+    el.innerHTML = `<img src="${ICON[key ?? `${slot}_iron`]}"><u>${key ? 'Снять' : s.name[0].toUpperCase() + s.name.slice(1)}</u>`;
+    el.onclick = () => { if (key) { wear(key); drawBag(); } else toast(`Сделай ${s.name}: список справа, внизу`, `${slot}_iron`); };
+    return el;
+  }));
+  setText('guard', `Защита ${Math.round(guard() * 100)}%`);
   $('recipes').parentElement.hidden = all;
   const list = $('recipes'), keep = list.scrollTop;
   list.replaceChildren(...RECIPES.flatMap(([title, rows]) => {
     const head = document.createElement('h3');
     head.textContent = title;
     return [head, ...rows.map(([key, n, needs]) => {
-      const el = document.createElement('button'), done = (key === 'armor' && G.armor) || (['pick2', 'rifle2', 'rifle3', 'phone', 'sword1', 'sword2', 'sword3'].includes(key) && count(key) > 0);
+      const el = document.createElement('button'), done = (ITEM[key].gear || ['pick2', 'rifle2', 'rifle3', 'phone', 'sword1', 'sword2', 'sword3'].includes(key)) && count(key) > 0;
       const can = !done && Object.entries(needs).every(([k, c]) => count(k) >= c);
       el.className = can ? 'recipe can' : 'recipe';
       el.innerHTML = `<img src="${ICON[key]}"><span><strong>${ITEM[key].name}${n > 1 ? ` ×${n}` : ''}</strong><em>${done ? 'Уже есть' : Object.entries(needs).map(([k, c]) => `<span class="${count(k) >= c ? 'ok' : 'no'}"><img src="${ICON[k]}">${ITEM[k].name} ${Math.min(count(k), c)}/${c}</span>`).join('')}</em></span>${can ? '<b>Сделать</b>' : ''}`;
@@ -3311,7 +3389,7 @@ function focusPad(el) {
   el?.scrollIntoView({ block: 'nearest' });
 }
 const padButtons = () => [...document.querySelectorAll('.screen.show button')].filter(el => el.offsetParent && getComputedStyle(el).visibility !== 'hidden');
-function padHome(list) { return list.find(el => state === 'skins' && el.dataset.skin === skinNow()) ?? list.find(el => (state === 'call' && el.dataset.ask) || (state === 'bag' && el.classList.contains('slot'))) ?? list.find(el => el.classList.contains('main')) ?? list[0] ?? null; }
+function padHome(list) { return list.find(el => state === 'skins' && el.dataset.skin === skinNow()) ?? list.find(el => (state === 'call' && el.dataset.ask) || (state === 'bag' && el.closest('#items'))) ?? list.find(el => el.classList.contains('main')) ?? list[0] ?? null; }
 function padMove(dir) {
   const list = padButtons(), from = pad.el?.isConnected ? pad.el.getBoundingClientRect() : pad.rect, side = dir === 'left' || dir === 'right', sign = dir === 'left' || dir === 'up' ? -1 : 1;
   if (!from) return focusPad(padHome(list));
@@ -3474,7 +3552,7 @@ const SHIRTS = ['#19b5a5', '#e5483f', '#3f7fe5', '#ff8fc7', '#8a4fe0', '#ffb81f'
 function dressPlayer() {
   const shirt = saved.get('shirt', SHIRTS[0]);
   figure.mats.shirt.color.set(shirt);
-  figure.vest.visible = !!G?.armor;
+  showGear(figure);
   for (const el of $('skin-list').children) el.classList.toggle('on', el.dataset.skin === skinNow());
   [...$('shirts').children].forEach((el, i) => el.classList.toggle('on', SHIRTS[i] === shirt));
 }
@@ -3504,12 +3582,12 @@ function makeSausage() {
   head.position.y = 1.27;
   const legL = leg(-0.12), legR = leg(0.12), armL = arm(-0.31), armR = arm(0.31), root = group(legL, legR, armL, armR, torso, head);
   root.scale.setScalar(0.68);
-  return { root, legL, legR, armL, armR, torso, head, mats: m, eye: 1.32, vest: mesh(tube(0.31, 0.31, 0.36, 24), '#8b9bb3', 0, 0.74, 0) };
+  return { root, legL, legR, armL, armR, torso, head, mats: m, eye: 1.32, fit: { helm: [0.272, 0.1, 1.12], leg: [0.17, 0.2, 0.17, -0.13], boot: [0.235, 0.18, 0.33, -0.35, -0.04], waist: [0.56, 0.1, 0.56, 0.45], badge: [0.76, -0.31], pads: false }, vest: mesh(tube(0.31, 0.31, 0.36, 24), '#8b9bb3', 0, 0.74, 0) };
 }
 const SKINS = [
   ['hero', 'Герой', () => person({}, makeCap('#e5483f'))],
   ['sausage', 'Сосисочка', makeSausage],
-  ['mam', 'Мамкинс', () => Object.assign(makeMam(), { vest: mesh(tube(0.6, 0.45, 0.5, 20), '#8b9bb3', 0, 1.33, 0) })],
+  ['mam', 'Мамкинс', () => Object.assign(makeMam(), { fit: { helm: [0.36, 0.1, 1], leg: [0.5, 0.5, 0.5, -0.17], boot: [0.38, 0.28, 0.5, -0.65, -0.05], waist: [0.7, 0.12, 0.7, 0.78], badge: [1.33, -0.56], pads: false }, vest: mesh(tube(0.6, 0.45, 0.5, 20), '#8b9bb3', 0, 1.33, 0) })],
   ['ninja', 'Ниндзя', () => {
     const f = person({ skin: '#ffd9b3', pants: '#23262e', shoes: '#3a3f4c' }), cloth = '#23262e';
     f.head.add(mesh(tube(0.262, 0.255, 0.15, 24), cloth, 0, -0.145, 0), mesh(geo('hood', () => new THREE.SphereGeometry(0.266, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2)), cloth, 0, 0.1, 0), mesh(tube(0.27, 0.27, 0.07, 24), f.mats.shirt, 0, 0.115, 0),
@@ -3522,6 +3600,7 @@ const SKINS = [
     f.head.children[1].visible = false;
     f.head.add(mesh(rbox(0.54, 0.46, 0.5, 0.05), '#c9d3e2', 0, 0.02, 0), mesh(rbox(0.44, 0.2, 0.04, 0.015), '#1d2433', 0, 0.07, -0.25), ...[-1, 1].flatMap(s => [mesh(rbox(0.1, 0.1, 0.03, 0.01), glow, s * 0.11, 0.07, -0.27), mesh(tube(0.07, 0.07, 0.07), '#8b9bb3', s * 0.29, 0.03, 0, 0, 0, 1.571)]),
       ...[-0.09, 0, 0.09].map(x => mesh(box(0.05, 0.06, 0.03), '#1d2433', x, -0.12, -0.25)), mesh(tube(0.015, 0.015, 0.16), '#8b9bb3', 0, 0.32, 0), mesh(ball(0.05), '#ff4f4f', 0, 0.42, 0));
+    f.fit = { helm: [0.41, 0.12, 0.72] };
     f.torso.add(mesh(rbox(0.36, 0.28, 0.03, 0.01), '#dfe6f0', 0, 0.06, -0.165), ...['#ff4f4f', '#ffd23e', '#5fd35f'].map((c, i) => mesh(ball(0.035), c, (i - 1) * 0.1, 0.12, -0.185)), mesh(box(0.26, 0.05, 0.02), glow, 0, 0, -0.18));
     return f;
   }],
@@ -3710,7 +3789,7 @@ function update(dt) {
 
   // Ходьба
   const f = (isHeld('up') ? 1 : 0) - (isHeld('down') ? 1 : 0) + pad.y, s = (isHeld('right') ? 1 : 0) - (isHeld('left') ? 1 : 0) + pad.x, len = Math.max(1, Math.hypot(f, s));      // стиком можно идти медленно
-  const speed = (isHeld('run') ? 7.4 : 5.2) * (speedT > 0 ? 1.4 : 1) * (player.water ? 0.62 : 1), sin = Math.sin(look.yaw), cos = Math.cos(look.yaw);
+  const speed = (isHeld('run') ? 7.4 : 5.2) * (speedT > 0 ? 1.4 : 1) * (G.wear.boots ? 1.08 : 1) * (player.water ? 0.62 : 1), sin = Math.sin(look.yaw), cos = Math.cos(look.yaw);
   const mx = (-sin * f + cos * s) / len * speed, mz = (-cos * f - sin * s) / len * speed;
   player.vel.x = damp(player.vel.x, mx, player.ground ? 16 : 7, dt);
   player.vel.z = damp(player.vel.z, mz, player.ground ? 16 : 7, dt);
@@ -3790,6 +3869,7 @@ function update(dt) {
     G.food = Math.max(0, G.food - dt / (isHeld('run') && going > 1 ? 16 : 26));
     if (G.food <= 0) G.hp = Math.max(4, G.hp - dt * 0.25);           // голод слабит, но не убивает
     else if (calmT > 4) G.hp = Math.min(20, G.hp + dt * 0.5);
+    if (cheesy()) G.hp = Math.min(20, G.hp + dt * 0.06 * cheesy());      // сырная броня понемногу лечит
   }
   if ((saveT += dt) > 15) { saveT = 0; save(); }
 }
